@@ -600,7 +600,7 @@ const SOURCES = ['인스타그램','블로그','유튜브','네이버 검색','�
 const VARS = ['성함','상품','예식일자','예식시간','예식장소','결제방식','기본금액','할인내역','총금액','계약금','잔금','입금기한','계좌정보','짝꿍코드','포트폴리오','남은일수','납품기한','주소','계약서링크'];
 const MSGS = [['before','🟠 입금전','beforeDeposit'],['after','🟢 계약금 확정','afterDeposit'],['balance','💰 잔금 안내','balanceNotice'],['delivery','📦 납품 안내','deliveryNotice'],['review','⭐ 후기 요청','reviewRequest'],['contract','📝 계약서 요청','contractNotice'],['copy','✍️ 서명본 사본 안내','copyNotice'],['pdf','📥 PDF 저장 안내','pdfRemind'],['cancel','❎ 취소·환불','cancelNotice'],['resched','🔁 일정변경','rescheduleNotice']];
 
-const DEF_CFG = {seller:{name:'루닉',rep:'박희윤',biz:'637-12-03118',tel:'010-2838-1688',addr:'새비봉남로 39, 106동 1204호'}, defaultTotal:1100000, defaultDeposit:300000, portDiscount:60000, pairIn:30000, pairOut:30000, pairMax:1, prefix:'RS', dueDays:3, deliveryDays:30, backupDays:14, gapHours:3, alarms:[120], contractLink:'', usdRate:1400, storeFee:0};
+const DEF_CFG = {seller:{name:'루닉',rep:'박희윤',biz:'637-12-03118',tel:'',addr:''}, defaultTotal:580000, defaultDeposit:200000, portDiscount:60000, pairIn:30000, pairOut:30000, pairMax:1, prefix:'RS', dueDays:3, deliveryDays:30, backupDays:14, gapHours:3, alarms:[120], contractLink:'', usdRate:1400, storeFee:0};
 /* ---------- 계약서 문구 도우미 (조항 합치기 · 강조) ---------- */
 function mergeTerms(body){
   const parts=String(body||'').split(/\n={3,}[ \t]*\n/), re=/^촬영 계약 및 이용 안내 \(\d\)$/, idx=[];
@@ -628,7 +628,7 @@ function addEmph(body){ let b=String(body||''); EMPH.forEach(p=>{ if(b.includes(
 const fmtEm=s=>esc(s).replace(/\*\*([^*\n]+?)\*\*/g,'<b class="em">$1</b>');
 
 const DEF = {
-  bankInfo:'국민은행 123401-04-567890 (예금주: 루닉필름)',
+  bankInfo:'',
   inquiryRequest:`안녕하세요 😊
 예약 도와드리겠습니다! 아래 내용 작성해서 보내주시면 확인 후 안내드릴게요.
 

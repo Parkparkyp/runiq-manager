@@ -28,6 +28,8 @@ const REQ_PAY = ['계좌', '카드'];
 const REQ_PER_HOUR = 20;               // 한 시간에 받는 최대 신청 수 (스팸 방지)
 const REQ_MIN_SEC = 4;                 // 페이지를 연 뒤 최소 작성 시간(초)
 const REQ_KEEP_DAYS = 30;              // 앱에서 처리한 신청은 이 기간이 지나면 시트에서 지워요 (연락처 보관 최소화)
+const MAX_FAILS = 8;                   // 비밀키를 8번 틀리면
+const LOCK_MIN = 10;                   // 10분 동안 잠겨요 (맞는 키도 거부)
 const VIEW_DAYS = 7;                   // 서명 후 고객이 사본 링크를 다시 열 수 있는 기간(일)
 
 /* ---------------- 진입점 ---------------- */
@@ -43,10 +45,12 @@ function doPost(e) {
   if (b && b.action === 'reqSubmit') return out_(reqSubmit_(b.p));
   // 고객 계약서 화면이 내용을 불러올 때 (읽기 전용, 고객 전용 토큰으로 보호)
   if (b && b.action === 'view') return out_(Object.assign({ ok: true }, contractView_(String(b.token || ''))));
+  // 비밀키는 잠금을 잡기 전에 먼저 확인해요 (틀린 요청이 줄을 서지 못하게)
+  const gate = authGate_(b);
+  if (gate) return out_({ ok: false, error: gate });
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
-    if (!b || b.key !== SECRET) return out_({ ok: false, error: 'key' });
     switch (b.action) {
       case 'ping': return out_({ ok: true, ts: curTs_() });
       case 'backup': return out_(backup_(b));
@@ -67,9 +71,30 @@ function doPost(e) {
   }
 }
 
+/* 비밀키 확인 + 틀린 횟수 잠금. 통과하면 null, 아니면 오류 문자열 */
+function authGate_(b) {
+  if (SECRET.indexOf('여기에') === 0 || SECRET.length < 12) return 'secret-not-set';   // 기본 키 그대로면 모두 거부
+  const P = PropertiesService.getScriptProperties();
+  const now = Date.now();
+  let f = {};
+  try { f = JSON.parse(P.getProperty('auth_fails') || '{}'); } catch (e) {}
+  if (f.until && now < f.until) return 'locked';
+  const given = String((b && b.key) || '');
+  let diff = given.length ^ SECRET.length;
+  for (let i = 0; i < SECRET.length; i++) diff |= (given.charCodeAt(i) || 0) ^ SECRET.charCodeAt(i);
+  if (diff === 0) {
+    if (f.n) { try { P.deleteProperty('auth_fails'); } catch (e) {} }
+    return null;
+  }
+  f.n = ((f.n && (!f.t || now - f.t < LOCK_MIN * 60000)) ? f.n : 0) + 1; f.t = now;
+  if (f.n >= MAX_FAILS) { f.until = now + LOCK_MIN * 60000; f.n = 0; }
+  try { P.setProperty('auth_fails', JSON.stringify(f)); } catch (e) {}
+  return 'key';
+}
+
 function doGet(e) {
   const c = e && e.parameter && e.parameter.c;
-  if (!c) return out_({ ok: true, msg: BRAND + ' 서버 동작 중', version: 'v45-source' });   // 배포된 코드 버전 확인용
+  if (!c) return out_({ ok: true, msg: BRAND + ' 서버 동작 중', version: 'v46-source' });   // 배포된 코드 버전 확인용
   if (e.parameter.action === 'contract') return out_(Object.assign({ ok: true }, contractView_(String(c))));
   return out_({ ok: false, error: 'use-post' });
 }
