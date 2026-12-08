@@ -181,7 +181,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .mod>div{overflow-x:hidden}.icard,.pcard,.irow{max-width:100%}.irow>b{overflow-wrap:anywhere}.dbar{position:sticky;bottom:-14px;margin:14px -14px -14px;padding:10px 14px calc(10px + var(--bot));background:#fff;border-top:1px solid var(--ln);display:grid;grid-template-columns:96px 1fr;gap:10px}
 .dbar .del{border:1px solid #fecdd3;color:#be123c;background:#fff;border-radius:12px;font-weight:800;font-size:13px;padding:13px 0}
 .dbar .edt{background:var(--ink);color:#fff;border-radius:12px;font-weight:800;font-size:14px;padding:13px 0}
-.mchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
+.mrow{display:flex;gap:8px;align-items:stretch}.mrow>.mchip.mall{position:sticky;left:0;z-index:2}.mchips{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;position:relative}
 .mchips::-webkit-scrollbar{display:none}
 .mchip{flex-shrink:0;min-width:58px;border-radius:14px;background:#f1f5f9;color:#475569;text-align:center;padding:7px 8px;font-weight:800;font-size:15px;line-height:1.25;border:1px solid transparent}
 .mchip small{display:block;font-size:10px;font-weight:700;opacity:.7;height:12px}
@@ -209,6 +209,11 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .rwr .mi{font-size:12.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:#fef3c7;color:#92400e}
 .rwr .mo{font-size:12.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:#ecfdf5;color:#047857}
 .rwc{color:#94a3b8;font-size:18px;flex-shrink:0}
+.rw.fin .rwd{background:#f1f5f9;border-color:#e2e8f0}.rw.fin .rwd b,.rw.fin .rwd span{color:#94a3b8}.rw.fin .rwn{color:#64748b}.rw.fin .rwv{color:#94a3b8}
+.rw.fin .rwt span{background:#f1f5f9;color:#94a3b8}.rw.fin .rwt .a{background:#fffbeb;color:#b45309}
+.rwr .fd{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e2e8f0;color:#64748b}
+.fsep{display:flex;align-items:center;gap:10px;padding:12px 2px 2px;font-size:12.5px;font-weight:800;color:#94a3b8}.fsep i{flex:1;height:1px;background:var(--ln)}
+.ptag.fin{background:#e2e8f0;color:#475569;border-color:#cbd5e1}
 </style>
 </head>
 <body>
@@ -1664,7 +1669,7 @@ function detHTML(i){
   const pf=i.portfolio||'', pfc=pf==='동의'?'g':pf==='미동의'?'r':'', pft=`<button type="button" class="ptag ${pfc}" onclick="cyclePort('${i.id}')">포폴 ${pf||'미확인'}</button>`;
   let h=`<div class="dh"><span class="nm2">${esc(i.clientName)} 님</span>
     <div class="row" style="gap:8px;flex-shrink:0"><select class="dsel" onchange="requestStatus('${i.id}',this.value)">${STATUSES.map(s=>`<option ${s===i.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn sm" onclick="closeM('m-det')" aria-label="닫기">✕</button></div></div>
-  <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag t-x">${esc(i.category||'')}</span>${i.source?`<span class="tag t-x">${esc(i.source)}</span>`:''}${pft}</div>
+  <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag t-x">${esc(i.category||'')}</span>${i.source?`<span class="tag t-x">${esc(i.source)}</span>`:''}${pft}${isFin(i)?'<span class="ptag fin">촬영 끝</span>':''}</div>
   <div class="dsub">${sub.join(' · ')}</div>`;
   if(i.phone) h+=`<div class="pcard" style="margin-top:12px"><span class="row" style="gap:8px;justify-content:flex-start"><span>📞</span><b>${esc(i.phone)}</b></span><span class="row" style="gap:6px"><a class="ib" href="tel:${esc(i.phone)}" aria-label="전화">📞</a><a class="ib" href="sms:${esc(i.phone)}" aria-label="문자">💬</a><button class="btn sm" onclick="copyText('${esc(i.phone)}');toast('전화번호 복사됨')">복사</button></span></div>`;
   h+=`<div class="icard" style="margin-top:12px">
@@ -1811,9 +1816,10 @@ function renderInq(){
 
 /* ---------- v28: 예약관리 탭 ---------- */
 const INQ_ST=['문의접수','입금전'], MNG_ST=['계약금완료','촬영완료'];
-let mngFilter='전체', mngDoneOpen=false, mngMonth='전체';
+let mngFilter='전체', mngDoneOpen=false, mngMonth='cur', mngChipX=null;
 function mngNeed(i){ return (!i.balancePaid&&balOf(i)>0)||!i.delivered||!i.receipt; }
 
+function isFin(i){ return !!(i.date&&i.date<todayISO()&&!isDead(i)&&MNG_ST.includes(i.status)); }
 function rowHTML(i){
   const tp=price(i), dep=Number(i.depositAmount)||0, bal=balOf(i), conf=isConf(i), today=todayISO();
   let dbox='<b>날짜 미정</b><span>&nbsp;</span>';
@@ -1821,10 +1827,29 @@ function rowHTML(i){
   const tags=[`<span>${esc(i.category||'DVD')}</span>`];
   if(i.portfolio==='동의') tags.push('<span class="g">포폴 동의</span>'); else if(i.portfolio==='미동의') tags.push('<span class="r">포폴 미동의</span>');
   if(i.status==='촬영완료') tags.push('<span>촬영완료</span>');
-  if(conf&&i.date&&i.date<today&&!i.delivered) tags.push('<span class="a">납품 전</span>');
+
   let dd=''; if(i.date&&!isDead(i)){ const n=daysFromToday(i.date), l=n===0?'D-DAY':n>0?`D-${n}`:`D+${-n}`; const st=n<0?'background:#f1f5f9;color:#64748b':n<=7?'background:#ffe4e6;color:#be123c':'background:#eef2ff;color:#475569'; dd=`<span class="dd" style="${st}">${l}</span>`; }
   const mo=conf&&tp>dep?(i.balancePaid?'<span class="mo">잔금 ✓</span>':`<span class="mi">미수 ${shortWon(bal)}</span>`):'';
-  return `<div class="rw" onclick="openDetail('${i.id}')"><div class="rwd">${dbox}</div><div class="rwm"><div class="rwn">${esc(i.clientName)} 님</div><div class="rwv">${esc(i.venue||'장소 미정')}</div><div class="rwt">${tags.join('')}</div></div><div class="rwr">${dd}${mo}</div><span class="rwc">›</span></div>`;
+  const fin=isFin(i);
+  if(fin){ dd=`<span class="fd">촬영 끝 D+${-daysFromToday(i.date)}</span>`;
+    const left=[]; if(conf&&tp>dep&&!i.balancePaid) left.push('잔금'); if(conf&&!i.delivered) left.push('납품'); if(conf&&!i.receipt) left.push('영수증');
+    tags.push(left.length?`<span class="a">정리 필요: ${left.join('·')}</span>`:'<span>✓ 모두 완료</span>'); }
+  return `<div class="rw${fin?' fin':''}" onclick="openDetail('${i.id}')"><div class="rwd">${dbox}</div><div class="rwm"><div class="rwn">${esc(i.clientName)} 님</div><div class="rwv">${esc(i.venue||'장소 미정')}</div><div class="rwt">${tags.join('')}</div></div><div class="rwr">${dd}${mo}</div><span class="rwc">›</span></div>`;
+}
+
+function copyRcptList(){
+  const today=todayISO();
+  const arr=S.inquiries.filter(i=>MNG_ST.includes(i.status)&&!i.receipt&&!isDead(i));
+  if(!arr.length){ toast('영수증 미발행 건이 없어요'); return; }
+  const md=ts=>{ if(!ts) return '-'; const d=new Date(ts); return (d.getMonth()+1)+'.'+pad(d.getDate()); };
+  const rows=arr.map(i=>{
+    const tp=price(i), dep=Math.min(Number(i.depositAmount)||0,tp), full=!!i.balancePaid||tp<=dep;
+    const amt=full?tp:dep, first=i.depositAt||i.createdAt, last=(i.balancePaid&&i.balanceAt)?i.balanceAt:first;
+    const days=Math.floor((Date.now()-first)/86400000);
+    return {first,t:`${i.clientName} / ${i.phone||'-'} / ${won(amt)}원 (${full?'전액':'계약금'}) / 입금 ${md(last)}${days>=4?' ⚠️ 기한 임박':''}`};
+  }).sort((a,b)=>a.first-b.first);
+  copyText(rows.map(r=>r.t).join('\n'));
+  toast(`🧾 영수증 미발행 ${rows.length}건 복사됨`);
 }
 function renderMng(){
   const q=($('mq').value||'').trim().toLowerCase(), today=todayISO(), ym=today.slice(0,7);
@@ -1833,18 +1858,20 @@ function renderMng(){
   const F={'전체':()=>true,'잔금 미수':i=>!i.balancePaid&&balOf(i)>0,'납품 전':i=>!i.delivered,'영수증 미발행':i=>!i.receipt,};
   if(!F[mngFilter]) mngFilter='전체';
   const cnt={'전체':all.length,'잔금 미수':unpaid.length,'납품 전':nodel.length,'영수증 미발행':norc.length};
-  const box=(l,v,sub,warn)=>`<div class="box" style="text-align:center;${warn?'border-color:#fcd34d;background:#fffbeb':''}"><div style="display:block"><span style="color:var(--mut)">${l}</span></div><b style="display:block;text-align:center;font-size:14px">${v}</b><div style="display:block;color:var(--mut);font-size:10px">${sub}</div></div>`;
-  $('mng-sum').innerHTML=box('잔금 미수',won(unpaid.reduce((a,i)=>a+balOf(i),0))+'원',unpaid.length+'건',unpaid.length>0)+box('납품 전',nodel.length+'건','촬영 후 납품 필요',nodel.length>0)+box('영수증 미발행',norc.length+'건','발행 필요',norc.length>0);
+  const box=(l,v,sub,warn,clk)=>`<div class="box" ${clk?`onclick="${clk}" role="button"`:''} style="text-align:center;${clk?'cursor:pointer;':''}${warn?'border-color:#fcd34d;background:#fffbeb':''}"><div style="display:block"><span style="color:var(--mut)">${l}</span></div><b style="display:block;text-align:center;font-size:14px">${v}</b><div style="display:block;color:var(--mut);font-size:10px">${sub}</div></div>`;
+  $('mng-sum').innerHTML=box('잔금 미수',won(unpaid.reduce((a,i)=>a+balOf(i),0))+'원',unpaid.length+'건',unpaid.length>0)+box('납품 전',nodel.length+'건','촬영 후 납품 필요',nodel.length>0)+box('영수증 미발행',norc.length+'건',norc.length?'누르면 전부 복사':'발행 필요',norc.length>0,norc.length?'copyRcptList()':'');
   const FL={'전체':'전체','잔금 미수':'미수','납품 전':'납품전','영수증 미발행':'영수증'};
   const hay=i=>[i.clientName,i.phone,i.venue,i.category,i.date,i.notes,i.source,i.pairCode].join(' ').toLowerCase();
   const list=all.filter(i=>F[mngFilter](i)&&(!q||hay(i).includes(q)));
   const mk=i=>(i.date||'').slice(0,7)||'미정';
-  const mkeys=[...new Set(list.map(mk))].sort((a,b)=>a==='미정'?1:b==='미정'?-1:a.localeCompare(b));
+  if(mngMonth==='cur') mngMonth=ym;
+  const mkeys=[...new Set([...list.map(mk),ym])].sort((a,b)=>a==='미정'?1:b==='미정'?-1:a.localeCompare(b));
   if(mngMonth!=='전체'&&!mkeys.includes(mngMonth)) mngMonth='전체';
   let lastY='';
-  const mchips=[`<button class="mchip ${mngMonth==='전체'?'on':''}" onclick="mngMonth='전체';renderMng()"><small></small>전체<em>(${list.length})</em></button>`].concat(mkeys.map(k=>{ const [y,m]=k.split('-'); const yl=(k!=='미정'&&y!==lastY)?y:''; if(k!=='미정') lastY=y; return `<button class="mchip ${mngMonth===k?'on':''}" onclick="mngMonth='${k}';renderMng()"><small>${yl}</small>${k==='미정'?'미정':Number(m)+'월'}<em>(${list.filter(i=>mk(i)===k).length})</em></button>`; })).join('');
+  const mchips=mkeys.map(k=>{ const [y,m]=k.split('-'); const yl=(k!=='미정'&&y!==lastY)?y:''; if(k!=='미정') lastY=y; return `<button class="mchip ${mngMonth===k?'on':''}${k===ym?' cur':''}" data-m="${k}" onclick="mngMonth='${k}';renderMng()"><small>${yl}</small>${k==='미정'?'미정':Number(m)+'월'}<em>(${list.filter(i=>mk(i)===k).length})</em></button>`; }).join('');
   const fchips=Object.keys(F).map(k=>`<button class="fchip ${mngFilter===k?'on':(k!=='전체'&&cnt[k]>0?'am':'')}" onclick="mngFilter='${k}';renderMng()">${FL[k]||k} ${cnt[k]}</button>`).join('');
-  $('mng-pipe').innerHTML=`<div class="mchips">${mchips}</div><div class="fchips">${fchips}</div>`;
+  $('mng-pipe').innerHTML=`<div class="mrow"><button class="mchip mall ${mngMonth==='전체'?'on':''}" onclick="mngMonth='전체';renderMng()"><small></small>전체<em>(${list.length})</em></button><div class="mchips" id="mchips">${mchips}<span style="flex:0 0 calc(100% - 64px)" aria-hidden="true"></span></div></div><div class="fchips">${fchips}</div>`;
+  { const sc=$('mchips'); if(sc){ sc.addEventListener('scroll',()=>{ mngChipX=sc.scrollLeft; },{passive:true}); const apply=()=>{ if(mngChipX==null){ const c=sc.querySelector('.cur'); if(c) mngChipX=Math.max(0,c.offsetLeft-2); else mngChipX=0; } sc.scrollLeft=mngChipX; }; apply(); requestAnimationFrame(apply); } }
   const up=list.filter(i=>!i.date||i.date>=today).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'').localeCompare(b.time||''));
   const past=list.filter(i=>i.date&&i.date<today).sort((a,b)=>b.date.localeCompare(a.date));
   const need=past.filter(mngNeed), done=past.filter(i=>!mngNeed(i));
@@ -1853,8 +1880,9 @@ function renderMng(){
   const grp=arr=>{ const m=new Map(); arr.forEach(x=>{ const k=mk(x); if(!m.has(k)) m.set(k,[]); m.get(k).push(x); }); return [...m].map(([k,v])=>mh(k,v.length)+v.map(rowHTML).join('')).join(''); };
   let h='';
   if(mngMonth!=='전체'){
-    const arr=list.filter(i=>mk(i)===mngMonth).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'').localeCompare(b.time||''));
-    h=`<div>${mh(mngMonth,arr.length)}${arr.map(rowHTML).join('')}</div>`;
+    const srt=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'').localeCompare(b.time||'');
+    const arr=list.filter(i=>mk(i)===mngMonth), cur=arr.filter(i=>!isFin(i)).sort(srt), fin=arr.filter(isFin).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||''));
+    h=!arr.length?'':`<div>${mh(mngMonth,arr.length)}${cur.map(rowHTML).join('')}${fin.length?`<div class="fsep"><span>촬영 끝난 건 ${fin.length}건</span><i></i></div>`+fin.map(rowHTML).join(''):''}</div>`;
   } else {
     if(need.length) h+=`<div>${hd('⚠️ 정리 필요한 지난 촬영',need.length,'잔금 · 납품 · 영수증 중 남은 것이 있어요')}${need.map(rowHTML).join('')}</div>`;
     if(up.length) h+=`<div>${grp(up)}</div>`;
