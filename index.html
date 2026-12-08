@@ -156,6 +156,59 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .cbtns .btn{flex:1;min-width:84px}
 .cdet{display:flex;flex-direction:column;gap:9px;padding:0 14px 14px;border-top:1px solid #f1f5f9;margin-top:2px;padding-top:12px}
 .cdet.off{display:none}
+
+/* ===== v2 시안: 상세 + 예약관리 목록 ===== */
+.dh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.dh .nm2{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.dsel{border:1px solid #6ee7b7;background:#ecfdf5;color:#065f46;font-weight:800;font-size:12px;border-radius:99px;padding:6px 10px}
+.ptag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;border:1px solid #cbd5e1;background:#f1f5f9;color:#64748b}.ptag.g{background:#ecfdf5;color:#047857;border-color:#6ee7b7}.ptag.r{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+.dsub{font-size:12px;color:var(--mut);font-weight:700;margin-top:2px}
+.pcard{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--ln);border-radius:14px;padding:10px 12px;background:#fff}
+.pcard b{font-size:17px;letter-spacing:-.3px}
+.pcard .ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--ln);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;background:#fff}
+.icard{border:1px solid var(--ln);border-radius:14px;background:#fff;padding:2px 12px}
+.irow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.irow:last-child{border-bottom:0}
+.irow>span:first-child{color:var(--mut);font-weight:700;flex-shrink:0;min-width:58px}
+.irow>b{font-weight:800;text-align:right;min-width:0}
+.sec2{font-size:13px;font-weight:900;margin:14px 0 6px;color:#334155}
+.g3b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g2b{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pbtn{border:1px solid var(--ln);background:#f1f5f9;color:#334155;border-radius:12px;padding:13px 4px;font-size:13px;font-weight:800;text-align:center}
+.pbtn.nx{background:#facc15;border-color:#facc15;color:#422006}
+.pbtn.dn{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
+.qbtn{border:1px solid var(--ln);background:#f8fafc;border-radius:12px;padding:11px 6px;font-size:12.5px;font-weight:800;color:#334155;text-align:center}
+.dbar{position:sticky;bottom:-14px;margin:14px -14px -14px;padding:10px 14px calc(10px + var(--bot));background:#fff;border-top:1px solid var(--ln);display:grid;grid-template-columns:96px 1fr;gap:10px}
+.dbar .del{border:1px solid #fecdd3;color:#be123c;background:#fff;border-radius:12px;font-weight:800;font-size:13px;padding:13px 0}
+.dbar .edt{background:var(--ink);color:#fff;border-radius:12px;font-weight:800;font-size:14px;padding:13px 0}
+.mchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
+.mchips::-webkit-scrollbar{display:none}
+.mchip{flex-shrink:0;min-width:58px;border-radius:14px;background:#f1f5f9;color:#475569;text-align:center;padding:7px 8px;font-weight:800;font-size:15px;line-height:1.25;border:1px solid transparent}
+.mchip small{display:block;font-size:10px;font-weight:700;opacity:.7;height:12px}
+.mchip em{display:block;font-style:normal;font-size:12px;font-weight:700;opacity:.8}
+.mchip.on{background:#1e2a4a;color:#fff}
+.fchips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex-shrink:0;border:1px solid #cbd5e1;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:800;color:#475569;background:#fff}
+.fchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fchip.am{border-color:#fcd34d;background:#fffbeb;color:#b45309}
+.mgh{display:flex;align-items:center;gap:10px;padding:9px 2px 2px;font-size:14px;font-weight:900}
+.mgh i{flex:1;height:1px;background:var(--ln)}
+.rw{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #f1f5f9;cursor:pointer;background:#fff}
+.rwd{flex-shrink:0;width:74px;border:1px solid var(--ln);border-radius:12px;text-align:center;padding:9px 2px;background:#fafbff}
+.rwd b{display:block;font-size:14px;letter-spacing:-.3px;color:#1e2a4a}
+.rwd span{display:block;font-size:12px;color:var(--mut);margin-top:2px;font-weight:700}
+.rwm{flex:1;min-width:0}
+.rwn{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwv{font-size:12.5px;color:var(--mut);font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwt{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.rwt span{font-size:11px;font-weight:800;padding:2px 7px;border-radius:7px;background:#f1f5f9;color:#475569}
+.rwt .g{background:#ecfdf5;color:#047857}.rwt .r{background:#fff1f2;color:#be123c}.rwt .a{background:#fffbeb;color:#b45309}
+.rwr{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rwr .dd{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}
+.rwr .mi{font-size:12.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:#fef3c7;color:#92400e}
+.rwr .mo{font-size:12.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:#ecfdf5;color:#047857}
+.rwc{color:#94a3b8;font-size:18px;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -207,7 +260,7 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 <main id="v-mng" class="hide">
   <section class="c" id="mng-top">
     <div id="mng-sum" class="g3"></div>
-    <div id="mng-pipe" class="scroll" style="margin-top:8px"></div>
+    <div id="mng-pipe" style="margin-top:8px"></div>
     <input id="mq" class="inp" style="margin-top:8px" placeholder="🔍 성함, 연락처, 장소, 상품 검색" oninput="renderMng()">
   </section>
   <div id="mng-list" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -498,7 +551,6 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 
 <!-- MODAL: 멘트 미리보기 -->
 <div id="m-det" class="mod mid hide"><div>
-  <div class="row" style="margin-bottom:8px"><h2 style="margin:0;font-size:15px">📋 예약 상세</h2><button class="btn sm" onclick="closeM('m-det')">✕</button></div>
   <div id="dt-body"></div>
 </div></div>
 <div id="m-prev" class="mod mid hide"><div>
@@ -1594,6 +1646,56 @@ function msgBtnsFor(i){
   if(i.contractSignedAt&&CL.url) m.push(['copy','✍️ 사본 안내','bl']);
   return m;
 }
+
+function shortWon(n){ n=Number(n)||0; if(n>=10000){ const m=n/10000; return (Number.isInteger(m)?m:m.toFixed(1))+'만'; } return won(n); }
+function detHTML(i){
+  const k=SK[i.status]||'q', tp=price(i), dep=Number(i.depositAmount)||0, bal=balOf(i), conf=isConf(i), e=earned(i), cost=costOf(i);
+  const mapq=encodeURIComponent(i.venue||'');
+  const disc=[]; if(i.travelFee>0) disc.push(`출장비 +${won(i.travelFee)}`); if(i.portDisc>0) disc.push(`포트폴리오 −${won(i.portDisc)}`); if(i.codeInDisc>0) disc.push(`짝꿍코드 −${won(i.codeInDisc)}`); if(i.fullDisc>0) disc.push(`전액결제 −${won(i.fullDisc)}`); if(e>0) disc.push(`소개 −${won(e)}`);
+  const sub=[`접수 ${mdTs(i.createdAt)}`]; if(i.depositAt) sub.push(`계약금 ${mdTs(i.depositAt)}`); if(i.shotAt) sub.push(`촬영완료 ${mdTs(i.shotAt)}`); if(i.delivered&&i.deliveredAt) sub.push(`납품 ${mdIso(i.deliveredAt)}`);
+  const mb=msgBtnsFor(i), pv=mb.length?mb[0][0]:'before';
+  const uses=i.pairCode?codeUses(i.pairCode,null):0, max=Number(S.cfg.pairMax)||0;
+  const ow=i.codeUsed?findOwner(i.codeUsed):null;
+  const needBal=conf&&tp>dep&&!i.balancePaid, needDel=conf&&!i.delivered, needRc=conf&&!i.receipt;
+  const nx=needBal?'bal':needDel?'del':needRc?'rc':'';
+  const pb=(on,cls,label,fn)=>`<button class="pbtn ${cls}" onclick="${fn}">${label}</button>`;
+  let dvRow='';
+  if(conf&&i.date){ dvRow=i.delivered?`<span style="color:#047857">✅ 납품 완료 ${i.deliveredAt?mdIso(i.deliveredAt):''}</span>`:(()=>{ const dd=daysFromToday(deliverDue(i)); return `<span style="color:${dd<0?'#be123c':'#334155'}">${mdIso(deliverDue(i))} 마감${dd<0?' · '+(-dd)+'일 지남':''}</span>`; })(); }
+  const pf=i.portfolio||'', pfc=pf==='동의'?'g':pf==='미동의'?'r':'', pft=`<button type="button" class="ptag ${pfc}" onclick="cyclePort('${i.id}')">포폴 ${pf||'미확인'}</button>`;
+  let h=`<div class="dh"><span class="nm2">${esc(i.clientName)} 님</span>
+    <div class="row" style="gap:8px;flex-shrink:0"><select class="dsel" onchange="requestStatus('${i.id}',this.value)">${STATUSES.map(s=>`<option ${s===i.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn sm" onclick="closeM('m-det')" aria-label="닫기">✕</button></div></div>
+  <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag t-x">${esc(i.category||'')}</span>${i.source?`<span class="tag t-x">${esc(i.source)}</span>`:''}${pft}</div>
+  <div class="dsub">${sub.join(' · ')}</div>`;
+  if(i.phone) h+=`<div class="pcard" style="margin-top:12px"><span class="row" style="gap:8px;justify-content:flex-start"><span>📞</span><b>${esc(i.phone)}</b></span><span class="row" style="gap:6px"><a class="ib" href="tel:${esc(i.phone)}" aria-label="전화">📞</a><a class="ib" href="sms:${esc(i.phone)}" aria-label="문자">💬</a><button class="btn sm" onclick="copyText('${esc(i.phone)}');toast('전화번호 복사됨')">복사</button></span></div>`;
+  h+=`<div class="icard" style="margin-top:12px">
+    <div class="irow"><span>예식일시</span><b style="white-space:nowrap">${i.date?(()=>{const [y,m,d]=i.date.split('-').map(Number);return `${y}.${m}.${d}(${DOW[new Date(y,m-1,d).getDay()]})`})():'날짜 미정'} ${i.time||''}${ddayBadge(i)}</b></div>
+    <div class="irow"><span>예식장소</span><b>${esc(i.venue||'장소 미정')}${i.venue?` <a class="mapbtn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${mapq}">네이버</a><a class="mapbtn" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/${mapq}">카카오</a>`:''}</b></div>
+    ${i.address?`<div class="irow"><span>주소</span><b style="word-break:keep-all">${esc(i.address)}</b></div>`:''}
+    <div class="irow"><span>결제·금액</span><b>${won(tp)}원 <span style="font-weight:700;color:var(--mut)">(${esc(i.paymentMethod||'미정')})</span></b></div>
+    ${conf&&tp>dep?`<div class="irow"><span>잔금</span><b style="color:${i.balancePaid?'#047857':'#be123c'}">${i.balancePaid?'✅ 완료':'미수 '+won(bal)+'원'}</b></div>`:''}
+    ${disc.length?`<div class="irow"><span>할인</span><b style="font-size:11.5px;color:#6d28d9">기본 ${won(base(i))} · ${disc.join(' · ')}</b></div>`:''}
+    ${i.status==='입금전'&&i.dueDate?`<div class="irow"><span>입금기한</span><b style="color:#be123c">${kdate(i.dueDate)}</b></div>`:''}
+    <div class="irow"><span>납품</span><b>${dvRow||'<span style="color:var(--mut)">—</span>'}</b></div>
+    ${i.pairCode&&!isDead(i)?`<div class="irow"><span>짝꿍코드</span><b><span style="letter-spacing:1px;color:#6d28d9">${esc(i.pairCode)}</span> <span style="font-weight:700;color:var(--mut)">(${uses}/${max||'∞'})</span> <button class="btn sm" style="margin-left:6px" onclick="copyCode('${i.id}')">복사</button></b></div>`:''}
+    ${i.codeUsed?`<div class="irow"><span>사용 코드</span><b>${esc(i.codeUsed)}${ow?` (${esc(ow.clientName)}님 소개)`:''}</b></div>`:''}
+    ${conf&&cost>0?`<div class="irow"><span>지출/순이익</span><b>${won(cost)}원 / <span style="color:${tp-cost<0?'#be123c':'#047857'}">${won(tp-cost)}원</span></b></div>`:''}
+  </div>`;
+  if(i.notes) h+=`<div class="note" style="margin-top:10px">📝 ${esc(i.notes)}</div>`;
+  if(conf){
+    h+=`<div class="sec2">진행 처리</div><div class="g3b">
+      ${tp>dep?`<button class="pbtn ${i.balancePaid?'dn':nx==='bal'?'nx':''}" onclick="toggleBal('${i.id}')">${i.balancePaid?'✓ 잔금 완료':'💰 잔금 완료'}</button>`:`<button class="pbtn dn" disabled>✓ 전액 입금</button>`}
+      <button class="pbtn ${i.delivered?'dn':nx==='del'?'nx':''}" onclick="toggleDeliv('${i.id}')">${i.delivered?'✓ 납품 완료':'📦 납품 완료'}</button>
+      <button class="pbtn ${i.receipt?'dn':nx==='rc'?'nx':''}" onclick="toggleRcpt('${i.id}')">${i.receipt?'✓ 영수증 발행':'🧾 영수증 발행'}</button></div>`;
+  } else if(i.status==='입금전'){
+    h+=`<div class="sec2">진행 처리</div><div class="g2b"><button class="pbtn nx" onclick="requestStatus('${i.id}','계약금완료')">✅ 입금 확인 (계약금완료)</button><button class="pbtn" onclick="requestStatus('${i.id}','잠수')">💤 잠수 처리</button></div>`;
+  }
+  const qb=mb.map(([t,l])=>`<button class="qbtn" onclick="copyMsg('${i.id}','${t}')">${l.replace(/^\S+\s/,'')} 복사</button>`);
+  if(i.status==='계약금완료') qb.push(`<button class="qbtn" onclick="copySite('${i.id}')">현장 정보 복사</button>`);
+  if(qb.length) h+=`<div class="sec2">빠른 복사</div><div class="g2b">${qb.join('')}</div>`;
+  const cb=conBtn(i);
+  h+=`<div class="sec2">계약서 · 일정</div><div class="icard"><div class="irow" style="flex-wrap:wrap"><span class="row" style="gap:6px;justify-content:flex-start"><button class="btn sm ${i.contract?'gn':''}" onclick="toggleContract('${i.id}')">${i.contract?'✓ 계약서 수신':'계약서 받음 처리'}</button>${cb||''}</span><span class="row" style="gap:6px"><button class="btn sm" onclick="openPreview('${i.id}','${pv}')">미리보기</button>${i.date?`<a class="btn bl sm" target="_blank" rel="noopener" href="${gcalBooking(i)}">캘린더+</a><button class="btn bl sm" onclick="icsOne('${i.id}')">.ics</button>`:''}</span></div></div>`;
+  return h;
+}
 function cardHTML(i,detOnly){
   const k=SK[i.status]||'q', tp=price(i), dep=Number(i.depositAmount)||0, bal=balOf(i), conf=isConf(i), e=earned(i), cost=costOf(i);
   const disc=[]; if(i.travelFee>0) disc.push(`출장비 +${won(i.travelFee)}`); if(i.portDisc>0) disc.push(`포트폴리오 −${won(i.portDisc)}`); if(i.codeInDisc>0) disc.push(`짝꿍코드 −${won(i.codeInDisc)}`); if(i.fullDisc>0) disc.push(`전액결제 −${won(i.fullDisc)}`); if(e>0) disc.push(`소개 −${won(e)}`);
@@ -1641,7 +1743,7 @@ function cardHTML(i,detOnly){
     
     <button class="btn rd sm" onclick="delInq('${i.id}')">삭제</button>
   </div>`;
-  if(detOnly) return det;
+  if(detOnly) return detHTML(i);
   const SC={'문의접수':'#94a3b8','입금전':'#f59e0b','계약금완료':'#2563eb','촬영완료':'#10b981','취소':'#e11d48','잠수':'#64748b'};
   let pri='';
   if(i.status==='문의접수'&&mb.length) pri=`<button class="btn am pri" onclick="copyMsg('${i.id}','${mb[0][0]}')">${mb[0][1]} 복사</button>`;
@@ -1662,7 +1764,7 @@ function catChip(i){ if(!i.category) return ''; const k=Math.max(0,cats().indexO
 let detId=null;
 function openDetail(id){ detId=id; renderDetail(); openM('m-det'); }
 function renderDetail(){ const i=S.inquiries.find(x=>x.id===detId); if(!i){ closeM('m-det'); return; }
-  $('dt-body').innerHTML=`<div style="display:flex;flex-direction:column;gap:9px">${cardHTML(i,true)}</div><div class="g2" style="margin-top:12px"><button class="btn dk" onclick="detEdit('${i.id}')">✏️ 수정하기</button><button class="btn" onclick="closeM('m-det')">닫기</button></div>`; }
+  $('dt-body').innerHTML=`${cardHTML(i,true)}<div class="dbar"><button class="del" onclick="delInq('${i.id}')">🗑 삭제</button><button class="edt" onclick="detEdit('${i.id}')">수정하기</button></div>`; }
 function detEdit(id){ closeM('m-det'); setTimeout(()=>openInq(id),80); }
 let filtOpen=false;
 function toggleFilt(){ filtOpen=!filtOpen; $('filt-panel').classList.toggle('hide',!filtOpen); }
@@ -1709,29 +1811,56 @@ function renderInq(){
 
 /* ---------- v28: 예약관리 탭 ---------- */
 const INQ_ST=['문의접수','입금전'], MNG_ST=['계약금완료','촬영완료'];
-let mngFilter='전체', mngDoneOpen=false;
+let mngFilter='전체', mngDoneOpen=false, mngMonth='전체';
 function mngNeed(i){ return (!i.balancePaid&&balOf(i)>0)||!i.delivered||!i.receipt; }
+
+function rowHTML(i){
+  const tp=price(i), dep=Number(i.depositAmount)||0, bal=balOf(i), conf=isConf(i), today=todayISO();
+  let dbox='<b>날짜 미정</b><span>&nbsp;</span>';
+  if(i.date){ const [y,m,d]=i.date.split('-').map(Number); dbox=`<b>${pad(m)}.${pad(d)} (${DOW[new Date(y,m-1,d).getDay()]})</b><span>${i.time||'시간 미정'}</span>`; }
+  const tags=[`<span>${esc(i.category||'DVD')}</span>`];
+  if(i.portfolio==='동의') tags.push('<span class="g">포폴 동의</span>'); else if(i.portfolio==='미동의') tags.push('<span class="r">포폴 미동의</span>');
+  if(i.status==='촬영완료') tags.push('<span>촬영완료</span>');
+  if(conf&&i.date&&i.date<today&&!i.delivered) tags.push('<span class="a">납품 전</span>');
+  let dd=''; if(i.date&&!isDead(i)){ const n=daysFromToday(i.date), l=n===0?'D-DAY':n>0?`D-${n}`:`D+${-n}`; const st=n<0?'background:#f1f5f9;color:#64748b':n<=7?'background:#ffe4e6;color:#be123c':'background:#eef2ff;color:#475569'; dd=`<span class="dd" style="${st}">${l}</span>`; }
+  const mo=conf&&tp>dep?(i.balancePaid?'<span class="mo">잔금 ✓</span>':`<span class="mi">미수 ${shortWon(bal)}</span>`):'';
+  return `<div class="rw" onclick="openDetail('${i.id}')"><div class="rwd">${dbox}</div><div class="rwm"><div class="rwn">${esc(i.clientName)} 님</div><div class="rwv">${esc(i.venue||'장소 미정')}</div><div class="rwt">${tags.join('')}</div></div><div class="rwr">${dd}${mo}</div><span class="rwc">›</span></div>`;
+}
 function renderMng(){
   const q=($('mq').value||'').trim().toLowerCase(), today=todayISO(), ym=today.slice(0,7);
   const all=S.inquiries.filter(i=>MNG_ST.includes(i.status));
   const unpaid=all.filter(i=>!i.balancePaid&&balOf(i)>0), nodel=all.filter(i=>!i.delivered), norc=all.filter(i=>!i.receipt);
-  const F={'전체':()=>true,'잔금 미수':i=>!i.balancePaid&&balOf(i)>0,'납품 전':i=>!i.delivered,'영수증 미발행':i=>!i.receipt,'이번 달 촬영':i=>(i.date||'').startsWith(ym),'촬영완료':i=>i.status==='촬영완료'};
+  const F={'전체':()=>true,'잔금 미수':i=>!i.balancePaid&&balOf(i)>0,'납품 전':i=>!i.delivered,'영수증 미발행':i=>!i.receipt,};
   if(!F[mngFilter]) mngFilter='전체';
-  const cnt={'전체':all.length,'잔금 미수':unpaid.length,'납품 전':nodel.length,'영수증 미발행':norc.length,'이번 달 촬영':all.filter(F['이번 달 촬영']).length,'촬영완료':all.filter(F['촬영완료']).length};
+  const cnt={'전체':all.length,'잔금 미수':unpaid.length,'납품 전':nodel.length,'영수증 미발행':norc.length};
   const box=(l,v,sub,warn)=>`<div class="box" style="text-align:center;${warn?'border-color:#fcd34d;background:#fffbeb':''}"><div style="display:block"><span style="color:var(--mut)">${l}</span></div><b style="display:block;text-align:center;font-size:14px">${v}</b><div style="display:block;color:var(--mut);font-size:10px">${sub}</div></div>`;
   $('mng-sum').innerHTML=box('잔금 미수',won(unpaid.reduce((a,i)=>a+balOf(i),0))+'원',unpaid.length+'건',unpaid.length>0)+box('납품 전',nodel.length+'건','촬영 후 납품 필요',nodel.length>0)+box('영수증 미발행',norc.length+'건','발행 필요',norc.length>0);
-  $('mng-pipe').innerHTML=Object.keys(F).map(k=>`<button class="btn sm ${mngFilter===k?'on':''}" onclick="mngFilter='${k}';renderMng()">${k} ${cnt[k]}</button>`).join('');
+  const FL={'전체':'전체','잔금 미수':'미수','납품 전':'납품전','영수증 미발행':'영수증'};
   const hay=i=>[i.clientName,i.phone,i.venue,i.category,i.date,i.notes,i.source,i.pairCode].join(' ').toLowerCase();
   const list=all.filter(i=>F[mngFilter](i)&&(!q||hay(i).includes(q)));
+  const mk=i=>(i.date||'').slice(0,7)||'미정';
+  const mkeys=[...new Set(list.map(mk))].sort((a,b)=>a==='미정'?1:b==='미정'?-1:a.localeCompare(b));
+  if(mngMonth!=='전체'&&!mkeys.includes(mngMonth)) mngMonth='전체';
+  let lastY='';
+  const mchips=[`<button class="mchip ${mngMonth==='전체'?'on':''}" onclick="mngMonth='전체';renderMng()"><small></small>전체<em>(${list.length})</em></button>`].concat(mkeys.map(k=>{ const [y,m]=k.split('-'); const yl=(k!=='미정'&&y!==lastY)?y:''; if(k!=='미정') lastY=y; return `<button class="mchip ${mngMonth===k?'on':''}" onclick="mngMonth='${k}';renderMng()"><small>${yl}</small>${k==='미정'?'미정':Number(m)+'월'}<em>(${list.filter(i=>mk(i)===k).length})</em></button>`; })).join('');
+  const fchips=Object.keys(F).map(k=>`<button class="fchip ${mngFilter===k?'on':(k!=='전체'&&cnt[k]>0?'am':'')}" onclick="mngFilter='${k}';renderMng()">${FL[k]||k} ${cnt[k]}</button>`).join('');
+  $('mng-pipe').innerHTML=`<div class="mchips">${mchips}</div><div class="fchips">${fchips}</div>`;
   const up=list.filter(i=>!i.date||i.date>=today).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'').localeCompare(b.time||''));
   const past=list.filter(i=>i.date&&i.date<today).sort((a,b)=>b.date.localeCompare(a.date));
   const need=past.filter(mngNeed), done=past.filter(i=>!mngNeed(i));
   const hd=(t,n,sub)=>`<div class="mh" style="cursor:default"><div><b>${t}</b><span>${sub||''}</span></div><em>${n}건</em></div>`;
+  const mh=(k,n)=>`<div class="mgh"><span>${k==='미정'?'날짜 미정':Number(k.split('-')[1])+'월 예약'} · ${n}건</span><i></i></div>`;
+  const grp=arr=>{ const m=new Map(); arr.forEach(x=>{ const k=mk(x); if(!m.has(k)) m.set(k,[]); m.get(k).push(x); }); return [...m].map(([k,v])=>mh(k,v.length)+v.map(rowHTML).join('')).join(''); };
   let h='';
-  if(up.length) h+=`<div style="display:flex;flex-direction:column;gap:10px">${hd('📅 다가오는 촬영',up.length,'촬영일이 가까운 순')}${up.map(x=>cardHTML(x)).join('')}</div>`;
-  if(need.length) h+=`<div style="display:flex;flex-direction:column;gap:10px">${hd('⚠️ 정리 필요한 지난 촬영',need.length,'잔금 · 납품 · 영수증 중 남은 것이 있어요')}${need.map(x=>cardHTML(x)).join('')}</div>`;
-  if(done.length) h+=`<div style="display:flex;flex-direction:column;gap:10px"><button class="mh" onclick="mngDoneOpen=!mngDoneOpen;renderMng()"><div><b>✅ 완료된 지난 촬영</b><span>잔금 · 납품 · 영수증 모두 끝</span></div><em>${done.length}건 ${mngDoneOpen||q||mngFilter!=='전체'?'▾':'▸'}</em></button>${(mngDoneOpen||q||mngFilter!=='전체')?done.map(x=>cardHTML(x)).join(''):''}</div>`;
-  $('mng-list').innerHTML=h||`<div class="c" style="text-align:center;padding:30px"><b>${all.length?'조건에 맞는 예약이 없어요':'아직 확정된 예약이 없어요'}</b><p style="margin-top:6px">예약문의에서 계약금 입금을 확인하면 여기로 옮겨져요</p></div>`;
+  if(mngMonth!=='전체'){
+    const arr=list.filter(i=>mk(i)===mngMonth).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'').localeCompare(b.time||''));
+    h=`<div>${mh(mngMonth,arr.length)}${arr.map(rowHTML).join('')}</div>`;
+  } else {
+    if(need.length) h+=`<div>${hd('⚠️ 정리 필요한 지난 촬영',need.length,'잔금 · 납품 · 영수증 중 남은 것이 있어요')}${need.map(rowHTML).join('')}</div>`;
+    if(up.length) h+=`<div>${grp(up)}</div>`;
+    if(done.length) h+=`<div><button class="mh" onclick="mngDoneOpen=!mngDoneOpen;renderMng()"><div><b>✅ 완료된 지난 촬영</b><span>잔금 · 납품 · 영수증 모두 끝</span></div><em>${done.length}건 ${mngDoneOpen||q||mngFilter!=='전체'?'▾':'▸'}</em></button>${(mngDoneOpen||q||mngFilter!=='전체')?done.map(rowHTML).join(''):''}</div>`;
+  }
+  $('mng-list').style.gap='0'; $('mng-list').innerHTML=h||`<div class="c" style="text-align:center;padding:30px"><b>${all.length?'조건에 맞는 예약이 없어요':'아직 확정된 예약이 없어요'}</b><p style="margin-top:6px">예약문의에서 계약금 입금을 확인하면 여기로 옮겨져요</p></div>`;
 }
 
 function tsISO(ts){ return iso(new Date(ts)); }
