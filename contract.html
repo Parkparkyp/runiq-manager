@@ -130,7 +130,7 @@ function showDone(D,r,now,until){
   app.innerHTML='';head();
   var A=amounts(D,r.portfolio);
   var secs=parseSecs(D.body);
-  var fname='루닉필름_계약서_'+String(r.name||'').replace(/[\\\/:*?"<>|\s]+/g,'')+'.pdf';
+  var nmClean=String(r.name||'').replace(/[\\\/:*?"<>|\s]+/g,'');var fname='루닉필름_계약서'+(nmClean?'_'+nmClean+'님':'')+'.pdf';
   var pdf={blob:null,state:'idle',saved:false,pct:''};
 
   function docOf(){
@@ -221,6 +221,14 @@ function build(D){
   var c5=el('div',{class:'c'});c5.appendChild(el('h2',0,'신청자 정보'));
   c5.appendChild(el('label',0,'성함'));c5.appendChild(el('input',{type:'text',id:'nm',autocomplete:'name',placeholder:'성함 (서명자)'}));
   c5.appendChild(el('label',0,'연락처'));var ph=el('input',{type:'tel',id:'ph',autocomplete:'tel',placeholder:'010-0000-0000'});ph.value=D.phone||'';c5.appendChild(ph);
+  var phh=el('div',{class:'hint',id:'phh',style:'min-height:18px'});c5.appendChild(phh);var phAsked=false;
+  function phDigits(v){return String(v||'').replace(/\D/g,'');}
+  function phFmt(v){var d=phDigits(v).slice(0,11);if(d.length>7)return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);if(d.length>3)return d.slice(0,3)+'-'+d.slice(3);return d;}
+  function phState(){var d=phDigits(ph.value);if(!d){phh.textContent='';phh.style.color='';return 'empty';}
+    if(d.indexOf('010')===0){ if(d.length===11){phh.textContent='✓ 확인됐어요';phh.style.color='#15803d';return 'ok';} phh.textContent='전화번호가 11자리가 아니에요 (지금 '+d.length+'자리)';phh.style.color='#be123c';return 'bad'; }
+    phh.textContent='010으로 시작하지 않는 번호예요. 맞는 번호인지 확인해 주세요.';phh.style.color='#b45309';return 'warn';}
+  ph.addEventListener('input',function(){phAsked=false;var d=phDigits(ph.value);if(d.indexOf('010')===0||d.length<=3)ph.value=phFmt(ph.value);phState();});
+  ph.value=phDigits(ph.value).indexOf('010')===0?phFmt(ph.value):ph.value;phState();
   app.appendChild(c5);
 
   var c7=el('div',{class:'c'});c7.appendChild(el('h2',0,'예약을 알게 된 경로 (필수 · 중복 선택 가능)'));
@@ -328,7 +336,10 @@ function build(D){
     if(!p.name)return fail('성함을 입력해 주세요.');
     p.source=srcBoxes.filter(function(b){return b.checked;}).map(function(b){return b.value;});p.sourceOther=srcOther.value.trim();
     if(!p.source.length)return fail('「예약을 알게 된 경로」를 한 개 이상 선택해 주세요.');
-    if(p.phone.replace(/\D/g,'').length<9)return fail('연락처를 확인해 주세요.');
+    var pd2=phDigits(p.phone);
+    if(pd2.indexOf('010')===0&&pd2.length!==11)return fail('전화번호가 11자리가 아니에요. (지금 '+pd2.length+'자리) 010-0000-0000 형태로 확인해 주세요.');
+    if(pd2.length<9)return fail('연락처를 확인해 주세요.');
+    if(D.phone&&phDigits(D.phone)&&phDigits(D.phone)!==pd2&&!phAsked){phAsked=true;return fail('예약 때 받은 번호('+D.phone+')와 달라요. 맞는 번호라면 제출하기를 한 번 더 눌러 주세요.');}
     if(!sigData)return fail('서명을 해 주세요. (서명 칸을 눌러 주세요)');
     p.sign=sigData;
     go.disabled=true;go.textContent='제출 중…';

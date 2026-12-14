@@ -214,6 +214,11 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .rwr .fd{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e2e8f0;color:#64748b}
 .fsep{display:flex;align-items:center;gap:10px;padding:12px 2px 2px;font-size:12.5px;font-weight:800;color:#94a3b8}.fsep i{flex:1;height:1px;background:var(--ln)}
 .ptag.fin{background:#e2e8f0;color:#475569;border-color:#cbd5e1}
+.rcr{border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-top:8px}
+.rch{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.rcs{font-size:12px;color:var(--mut);margin-top:3px}
+.rcb{display:flex;gap:6px;margin-top:8px}.rcb .btn{flex:1;padding:8px 4px;font-size:12px}
+.rcd{font-size:11px;font-weight:800;color:var(--mut)}.rcd.warn{color:#b45309}.rcd.bad{color:#be123c}
 </style>
 </head>
 <body>
@@ -348,6 +353,10 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
     <div class="g2"><div><label>코드 입력한 분 할인</label><input id="c-pin" class="inp" inputmode="numeric" oninput="fmtMoney(this)"></div><div><label>코드 주인(소개한 분) 할인</label><input id="c-pout" class="inp" inputmode="numeric" oninput="fmtMoney(this)"></div></div>
     <div class="g2"><div><label>코드 1개당 사용 횟수 (0=무제한)</label><input id="c-pmax" class="inp" inputmode="numeric"></div><div><label>코드 앞 글자 (영문/숫자)</label><input id="c-prefix" class="inp" maxlength="4" style="text-transform:uppercase"></div></div>
     <p class="auto-note">✓ 입력하면 자동으로 저장돼요</p>
+  </details>
+  <details class="c acc"><summary>🔎 예약 조회 설정</summary><p>고객이 runiq.kr/code 에서 전화번호와 조회번호로 진행 상황을 볼 수 있어요. 예약 상세에서 번호를 발급한 분만 조회돼요. 자동 클라우드 백업이 켜져 있어야 반영돼요.</p>
+    <div class="g2"><div><label>조회 유효 기간 (납품 완료 후 N일)</label><input id="c-lkd" class="inp" inputmode="numeric"></div><div></div></div>
+    <p class="auto-note">✓ 입력하면 자동으로 저장돼요 · 납품 전에는 유지, 취소·잠수는 바로 막혀요</p>
   </details>
   <details class="c acc"><summary>🔔 촬영 전날 알림</summary><p>앱을 열 때 "내일 촬영"이 홈 상단에 크게 뜨고, 아래를 켜면 기기 알림도 한 번 보내요. 앱이 꺼져 있을 때는 울리지 않아요. (꺼진 상태 알림은 아래 .ics 알림의 '1일 전'을 쓰세요)</p><div class="row" style="margin-top:8px"><button id="noti-btn" class="btn" onclick="toggleNoti()"></button></div></details>
   <details class="c acc"><summary>📆 캘린더 알림</summary><p>.ics로 저장할 때 일정에 함께 들어가는 알림이에요. (구글캘린더 바로 추가 버튼은 구글캘린더 앱의 기본 알림 설정을 따라요)</p><div id="al-chips" class="wrap" style="margin-top:8px"></div></details>
@@ -576,6 +585,13 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
   <div id="tom-body" style="margin:12px 0"></div>
   <button class="btn dk" style="width:100%;padding:13px" onclick="closeM('m-tom')">확인</button>
 </div></div>
+<!-- MODAL: 영수증 발급 목록 -->
+<div id="m-rc" class="mod hide"><div>
+  <div class="row"><h2 style="margin:0;font-size:15px">🧾 영수증 발급 목록</h2><button class="btn sm" onclick="closeM('m-rc')">✕</button></div>
+  <div class="row" style="margin-top:8px"><span id="rc-sum" class="note"></span><button class="btn sm" onclick="rcCopyAll()">전체 복사</button></div>
+  <div id="rc-list" style="margin-top:6px"></div>
+  <div class="note" style="margin-top:10px">번호·금액은 숫자만 복사돼요. 홈택스에 붙여넣고 발급한 뒤 '발급 완료'를 눌러 주세요.</div>
+</div></div>
 <!-- MODAL: 개인 일정 -->
 <div id="m-day" class="mod mid hide"><div>
   <div class="row"><h2 id="dm-title" style="margin:0;font-size:15px"></h2><button class="btn sm" onclick="closeM('m-day')">✕</button></div>
@@ -657,7 +673,7 @@ const SOURCES = ['인스타그램','블로그','유튜브','네이버 검색','�
 const VARS = ['성함','상품','예식일자','예식시간','예식장소','결제방식','기본금액','할인내역','총금액','계약금','잔금','입금기한','계좌정보','짝꿍코드','포트폴리오','남은일수','납품기한','주소','계약서링크'];
 const MSGS = [['before','🟠 입금전','beforeDeposit'],['after','🟢 계약금 확정','afterDeposit'],['balance','💰 잔금 안내','balanceNotice'],['delivery','📦 납품 안내','deliveryNotice'],['review','⭐ 후기 요청','reviewRequest'],['contract','📝 계약서 요청','contractNotice'],['copy','✍️ 서명본 사본 안내','copyNotice'],['pdf','📥 PDF 저장 안내','pdfRemind'],['cancel','❎ 취소·환불','cancelNotice'],['resched','🔁 일정변경','rescheduleNotice']];
 
-const DEF_CFG = {seller:{name:'루닉',rep:'박희윤',biz:'637-12-03118',tel:'',addr:''}, defaultTotal:580000, defaultDeposit:200000, portDiscount:60000, pairIn:30000, pairOut:30000, pairMax:1, prefix:'RS', dueDays:3, deliveryDays:30, backupDays:14, gapHours:3, alarms:[120], contractLink:'', usdRate:1400, storeFee:0};
+const DEF_CFG = {seller:{name:'루닉',rep:'박희윤',biz:'637-12-03118',tel:'',addr:''}, defaultTotal:580000, defaultDeposit:200000, portDiscount:60000, pairIn:30000, pairOut:30000, pairMax:1, prefix:'RS', lkDays:30, dueDays:3, deliveryDays:30, backupDays:14, gapHours:3, alarms:[120], contractLink:'', usdRate:1400, storeFee:0};
 /* ---------- 계약서 문구 도우미 (조항 합치기 · 강조) ---------- */
 function mergeTerms(body){
   const parts=String(body||'').split(/\n={3,}[ \t]*\n/), re=/^촬영 계약 및 이용 안내 \(\d\)$/, idx=[];
@@ -1511,7 +1527,7 @@ function renderTodo(){
         else if(dd<=3) add(2,'al-y',`📦 ${i.clientName}님 납품 ${dd===0?'기한 오늘':'D-'+dd}`,open(i.id));
       }
     }
-    if(isConf(i)&&!i.receipt&&/현금\s*영수증/.test(i.paymentMethod||'')) add(3,'al-b',`🧾 ${i.clientName}님 현금영수증 발행 필요`,`<button class="btn sm" onclick="toggleRcpt('${i.id}')">발행완료</button>`);
+    if(isConf(i)&&rcOpen(i)&&/현금\s*영수증/.test(i.paymentMethod||'')) add(3,'al-b',`🧾 ${i.clientName}님 현금영수증 발행 필요`,`<button class="btn sm" onclick="openRcSheet()">발급 목록</button>`);
   });
   act.forEach(i=>{
     if(i.contractSignedAt&&(i.status==='입금전'||i.status==='문의접수')) add(2,'al-y',`💳 ${i.clientName}님 서명 완료 — 계약금 입금 확인이 필요해요`,`<button class="btn sm" onclick="openInq('${i.id}')">열기</button>`);
@@ -1661,7 +1677,7 @@ function detHTML(i){
   const mb=msgBtnsFor(i), pv=mb.length?mb[0][0]:'before';
   const uses=i.pairCode?codeUses(i.pairCode,null):0, max=Number(S.cfg.pairMax)||0;
   const ow=i.codeUsed?findOwner(i.codeUsed):null;
-  const needBal=conf&&tp>dep&&!i.balancePaid, needDel=conf&&!i.delivered, needRc=conf&&!i.receipt;
+  const needBal=conf&&tp>dep&&!i.balancePaid, needDel=conf&&!i.delivered, needRc=conf&&rcOpen(i);
   const nx=needBal?'bal':needDel?'del':needRc?'rc':'';
   const pb=(on,cls,label,fn)=>`<button class="pbtn ${cls}" onclick="${fn}">${label}</button>`;
   let dvRow='';
@@ -1687,16 +1703,17 @@ function detHTML(i){
   </div>`;
   if(i.notes) h+=`<div class="note" style="margin-top:10px">📝 ${esc(i.notes)}</div>`;
   if(conf){
-    h+=`<div class="sec2">진행 처리</div><div class="g3b">
+    h+=`<div class="sec2">진행 처리</div><div class="g2b">
       ${tp>dep?`<button class="pbtn ${i.balancePaid?'dn':nx==='bal'?'nx':''}" onclick="toggleBal('${i.id}')">${i.balancePaid?'✓ 잔금 완료':'💰 잔금 완료'}</button>`:`<button class="pbtn dn" disabled>✓ 전액 입금</button>`}
       <button class="pbtn ${i.delivered?'dn':nx==='del'?'nx':''}" onclick="toggleDeliv('${i.id}')">${i.delivered?'✓ 납품 완료':'📦 납품 완료'}</button>
-      <button class="pbtn ${i.receipt?'dn':nx==='rc'?'nx':''}" onclick="toggleRcpt('${i.id}')">${i.receipt?'✓ 영수증 발행':'🧾 영수증 발행'}</button></div>`;
+      </div><div class="g2b" style="margin-top:6px">${rcItems(i).length?rcItems(i).map(x=>`<button class="pbtn ${x.done?'dn':nx==='rc'?'nx':''}" onclick="toggleRc('${i.id}','${x.k}')">${x.done?'✓ '+x.label+' 영수증 발급':'🧾 '+x.label+' 영수증'}</button>`).join(''):'<button class="pbtn" disabled>🧾 영수증 (입금 후)</button>'}${tp>dep&&!i.balancePaid&&rcItems(i).length===1?'<button class="pbtn" disabled>🧾 잔금 영수증 (잔금 후)</button>':''}</div>`;
   } else if(i.status==='입금전'){
     h+=`<div class="sec2">진행 처리</div><div class="g2b"><button class="pbtn nx" onclick="requestStatus('${i.id}','계약금완료')">✅ 입금 확인 (계약금완료)</button><button class="pbtn" onclick="requestStatus('${i.id}','잠수')">💤 잠수 처리</button></div>`;
   }
   const qb=mb.map(([t,l])=>`<button class="qbtn" onclick="copyMsg('${i.id}','${t}')">${l.replace(/^\S+\s/,'')} 복사</button>`);
   if(i.status==='계약금완료') qb.push(`<button class="qbtn" onclick="copySite('${i.id}')">현장 정보 복사</button>`);
   if(qb.length) h+=`<div class="sec2">빠른 복사</div><div class="g2b">${qb.join('')}</div>`;
+  h+=lkBlock(i);
   const cb=conBtn(i);
   h+=`<div class="sec2">계약서 · 일정</div><div class="icard" style="padding:10px 12px"><div class="wrap">${i.contract?'':''}<button class="btn sm ${i.contract?'gn':''}" onclick="toggleContract('${i.id}')">${i.contract?'✓ 계약서 수신':'계약서 받음 처리'}</button>${cb||''}</div><div class="wrap" style="margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9"><button class="btn sm" onclick="openPreview('${i.id}','${pv}')">미리보기</button>${i.date?`<a class="btn bl sm" target="_blank" rel="noopener" href="${gcalBooking(i)}">캘린더+</a><button class="btn bl sm" onclick="icsOne('${i.id}')">.ics</button>`:''}</div></div>`;
   return h;
@@ -1755,7 +1772,7 @@ function cardHTML(i,detOnly){
   else if(i.status==='입금전') pri=`<button class="btn dk pri" onclick="requestStatus('${i.id}','계약금완료')">✅ 입금 확인 (계약금완료)</button>`;
   else if(conf&&tp>dep&&!i.balancePaid) pri=`<button class="btn am pri" onclick="toggleBal('${i.id}')">💰 잔금 완료 처리 (${won(bal)}원)</button>`;
   else if(conf&&!i.delivered) pri=`<button class="btn dk pri" onclick="toggleDeliv('${i.id}')">📦 납품 완료 처리</button>`;
-  else if(conf&&!i.receipt) pri=`<button class="btn pri" onclick="toggleRcpt('${i.id}')">🧾 영수증 발행 완료 처리</button>`;
+  else if(conf&&rcOpen(i)){ const o=rcItems(i).find(x=>!x.done); pri=`<button class="btn pri" onclick="toggleRc('${i.id}','${o.k}')">🧾 ${o.label} 영수증 발급 완료 처리</button>`; }
   const due=i.status==='입금전'&&i.dueDate?daysFromToday(i.dueDate):null;
   const dueTag=due!=null&&due<=1?`<span style="color:#be123c;font-weight:900">⏰ ${due<0?'입금기한 '+(-due)+'일 지남':due===0?'오늘 입금기한':'내일 입금기한'}</span>`:'';
   const ghost=due!=null&&due<0?`<button class="btn sm" onclick="requestStatus('${i.id}','잠수')">💤 잠수 처리</button>`:'';
@@ -1817,7 +1834,7 @@ function renderInq(){
 /* ---------- v28: 예약관리 탭 ---------- */
 const INQ_ST=['문의접수','입금전'], MNG_ST=['계약금완료','촬영완료'];
 let mngFilter='전체', mngDoneOpen=false, mngMonth='cur', mngChipX=null;
-function mngNeed(i){ return (!i.balancePaid&&balOf(i)>0)||!i.delivered||!i.receipt; }
+function mngNeed(i){ return (!i.balancePaid&&balOf(i)>0)||!i.delivered||rcOpen(i); }
 
 function isFin(i){ return !!(i.date&&i.date<todayISO()&&!isDead(i)&&MNG_ST.includes(i.status)); }
 function rowHTML(i){
@@ -1832,12 +1849,90 @@ function rowHTML(i){
   const mo=conf&&tp>dep?(i.balancePaid?'<span class="mo">잔금 ✓</span>':`<span class="mi">미수 ${shortWon(bal)}</span>`):'';
   const fin=isFin(i);
   if(fin){ dd=`<span class="fd">촬영 끝 D+${-daysFromToday(i.date)}</span>`;
-    const left=[]; if(conf&&tp>dep&&!i.balancePaid) left.push('잔금'); if(conf&&!i.delivered) left.push('납품'); if(conf&&!i.receipt) left.push('영수증');
+    const left=[]; if(conf&&tp>dep&&!i.balancePaid) left.push('잔금'); if(conf&&!i.delivered) left.push('납품'); if(conf&&rcOpen(i)) left.push('영수증');
     tags.push(left.length?`<span class="a">정리 필요: ${left.join('·')}</span>`:'<span>✓ 모두 완료</span>'); }
   return `<div class="rw${fin?' fin':''}" onclick="openDetail('${i.id}')"><div class="rwd">${dbox}</div><div class="rwm"><div class="rwn">${esc(i.clientName)} 님</div><div class="rwv">${esc(i.venue||'장소 미정')}</div><div class="rwt">${tags.join('')}</div></div><div class="rwr">${dd}${mo}</div><span class="rwc">›</span></div>`;
 }
 
-function copyRcptList(){
+/* ---------- 예약 조회 (고객용 runiq.kr/code) ---------- */
+const LK_URL='https://runiq.kr/code', LK_ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 0/O, 1/I/L 처럼 헷갈리는 글자는 뺐어요
+function lkDays(){ return Math.max(1,Number(S.cfg.lkDays)||30); }
+function lkNew(){
+  for(let t=0;t<50;t++){ const a=new Uint32Array(6); (window.crypto||window.msCrypto).getRandomValues(a); let c=''; for(let k=0;k<6;k++) c+=LK_ALPHA[a[k]%LK_ALPHA.length]; if(!S.inquiries.some(x=>x.lkNo===c)) return c; }
+  return '';
+}
+function lkExp(i){   // 납품 완료 후 N일. 납품 전에는 촬영일 후 180일 안전장치
+  const D=86400000;
+  if(i.delivered){ const b=i.deliveredAt||i.date; const t=b?new Date(b+'T23:59:59').getTime():NaN; return isNaN(t)?0:t+lkDays()*D; }
+  const t=i.date?new Date(i.date+'T23:59:59').getTime():NaN; return isNaN(t)?0:t+180*D;
+}
+function lkRows(){
+  const out=[];
+  S.inquiries.forEach(i=>{
+    if(!i.lkNo||!isConf(i)||isDead(i)||String(i.id).indexOf('sample-')===0) return;
+    const ph=String(i.phone||'').replace(/\D/g,''); if(ph.length!==11) return;
+    const tot=price(i), dep=Math.min(Number(i.depositAmount)||0,tot), dc=[], add=(l,v)=>{ v=Number(v)||0; if(v>0) dc.push({l,v}); };
+    add('포트폴리오 동의',i.portDisc); add('짝꿍코드 할인',i.codeInDisc); add('전액결제 할인',i.fullDisc); add('소개 혜택',earned(i));
+    const n=i.pairCode?S.inquiries.filter(r=>r.codeUsed===i.pairCode&&isConf(r)&&r.id!==i.id).length:0;
+    out.push({ph,no:i.lkNo,nm:i.clientName||'',d:i.date||'',t:i.time||'',st:i.delivered?4:(i.status==='촬영완료'?2:1),bs:base(i)+travelOf(i),dc,tot,dep,bp:!!i.balancePaid||tot<=dep,cd:i.pairCode||'',n,ben:earned(i),exp:lkExp(i)});
+  });
+  return out.slice(0,1500);
+}
+function lkBlock(i){
+  if(!isConf(i)||isDead(i)) return '';
+  if(!i.lkNo) return `<div class="sec2">🔎 예약 조회</div><div class="g2b"><button class="qbtn" onclick="lkIssue('${i.id}')">조회번호 발급</button></div>`;
+  const e=lkExp(i), d=e?new Date(e):null;
+  const note=!e?'납품 전까지 유지':(Date.now()>e?'⛔ 조회 기간이 지났어요':`${d.getMonth()+1}.${pad(d.getDate())}까지 조회돼요`);
+  return `<div class="sec2">🔎 예약 조회</div><div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="letter-spacing:3px;font-size:18px">${esc(i.lkNo)}</b><span style="font-size:11px;color:var(--mut)">${note}</span></div><div class="g2b" style="margin-top:6px"><button class="qbtn" onclick="lkCopyMsg('${i.id}')">안내 복사</button><button class="qbtn" onclick="lkCopyNo('${i.id}')">번호 복사</button><button class="qbtn" onclick="lkReissue('${i.id}')">다시 발급</button><button class="qbtn" onclick="lkRemove('${i.id}')">번호 지우기</button></div>`;
+}
+function lkIssue(id){
+  const i=S.inquiries.find(x=>x.id===id); if(!i) return;
+  if(String(i.phone||'').replace(/\D/g,'').length!==11){ toast('연락처 11자리가 필요해요 (수정에서 입력해 주세요)'); return; }
+  const c=lkNew(); if(!c){ toast('번호 발급에 실패했어요. 다시 눌러 주세요'); return; }
+  i.lkNo=c; save(); refresh();
+  toast(CL.url&&CL.key?'🔎 조회번호 발급 · 자동 백업 후 조회돼요':'🔎 조회번호 발급 · 클라우드 백업을 켜야 조회돼요');
+}
+function lkReissue(id){ const i=S.inquiries.find(x=>x.id===id); if(!i) return; ask('조회번호를 다시 발급할까요? 이전 번호는 바로 사용할 수 없어요.',()=>{ const c=lkNew(); if(!c) return; i.lkNo=c; save(); refresh(); toast('🔎 새 조회번호를 발급했어요'); }); }
+function lkRemove(id){ const i=S.inquiries.find(x=>x.id===id); if(!i) return; ask('조회번호를 지울까요? 고객은 더 이상 조회할 수 없어요.',()=>{ i.lkNo=''; save(); refresh(); toast('조회번호를 지웠어요'); }); }
+function lkCopyNo(id){ const i=S.inquiries.find(x=>x.id===id); if(!i||!i.lkNo) return; copyText(i.lkNo); toast('📋 조회번호 복사됨'); }
+function lkCopyMsg(id){
+  const i=S.inquiries.find(x=>x.id===id); if(!i||!i.lkNo) return;
+  copyText(`[루닉필름 예약 조회 안내]\n${i.clientName}님, 예약 진행 상황을 직접 확인하실 수 있어요.\n\n🔗 ${LK_URL}\n전화번호: 예약하신 번호\n조회번호: ${i.lkNo}\n\n촬영까지 남은 날, 진행 단계, 금액, 짝꿍코드와 소개 혜택을 볼 수 있어요.\n정확한 금액은 계약서와 카카오톡 안내를 기준으로 해요.`);
+  toast('📋 조회 안내 복사됨');
+}
+function rcItems(i){
+  if(!isConf(i)||isDead(i)) return [];
+  const t=price(i), dep=Math.min(Number(i.depositAmount)||0,t), bal=t-dep, legacy=!!i.receipt&&i.rcDep===undefined, out=[];
+  if(dep>0) out.push({k:'dep',label:'계약금',amt:dep,at:i.depositAt||i.createdAt,done:legacy||!!i.rcDep});
+  if(i.balancePaid&&bal>0) out.push({k:'bal',label:'잔금',amt:bal,at:i.balanceAt||i.depositAt||i.createdAt,done:legacy||!!i.rcBal});
+  return out;
+}
+function rcOpen(i){ return rcItems(i).some(x=>!x.done); }
+function rcAllOpen(){ const out=[]; S.inquiries.filter(i=>MNG_ST.includes(i.status)).forEach(i=>rcItems(i).forEach(x=>{ if(!x.done) out.push(Object.assign({i},x)); })); return out.sort((a,b)=>a.at-b.at); }
+function toggleRc(id,k){
+  const i=S.inquiries.find(x=>x.id===id); if(!i) return;
+  if(i.receipt&&i.rcDep===undefined){ i.rcDep=true; i.rcBal=true; }
+  const f=k==='dep'?'rcDep':'rcBal', fa=k==='dep'?'rcDepAt':'rcBalAt';
+  i[f]=!i[f]; i[fa]=i[f]?todayISO():'';
+  const it=rcItems(i); i.receipt=it.length>0&&it.every(x=>x.done);
+  save(); refresh(); if($('m-rc')&&!$('m-rc').classList.contains('hide')) openRcSheet(true);
+  toast(i[f]?`🧾 ${k==='dep'?'계약금':'잔금'} 영수증 발급 완료`:'미발급으로 되돌림');
+}
+function rcLine(x){ const md=ts=>{ const d=new Date(ts); return (d.getMonth()+1)+'.'+pad(d.getDate()); }; const days=Math.floor((Date.now()-x.at)/86400000);
+  return `${x.i.clientName} / ${x.i.phone||'-'} / ${won(x.amt)}원 (${x.label}) / 입금 ${md(x.at)}${days>=4?' ⚠️ 기한 임박':''}`; }
+function rcCopyAll(){ const a=rcAllOpen(); if(!a.length){ toast('발급할 건이 없어요'); return; } copyText(a.map(rcLine).join('\n')); toast(`🧾 ${a.length}건 복사됨`); }
+function rcCopy(id,k,what){ const x=rcAllOpen().find(y=>y.i.id===id&&y.k===k); if(!x) return;
+  copyText(what==='n'?String(x.i.phone||'').replace(/\D/g,''):String(x.amt)); toast(what==='n'?'📋 번호 복사됨 (숫자만)':'📋 금액 복사됨 (숫자만)'); }
+function openRcSheet(keep){
+  const a=rcAllOpen(), md=ts=>{ const d=new Date(ts); return (d.getMonth()+1)+'.'+pad(d.getDate()); };
+  $('rc-list').innerHTML=a.length?a.map(x=>{ const days=Math.floor((Date.now()-x.at)/86400000), left=5-days;
+    const dl=left<0?`<span class="rcd bad">기한 ${-left}일 지남</span>`:left<=1?`<span class="rcd warn">기한 ${left===0?'오늘':'내일'}까지</span>`:`<span class="rcd">${left}일 남음</span>`;
+    return `<div class="rcr"><div class="rch"><b>${esc(x.i.clientName)} 님</b>${dl}</div><div class="rcs">${x.label} ${won(x.amt)}원 · 입금 ${md(x.at)} · ${esc(x.i.phone||'-')}</div><div class="rcb"><button class="btn sm" onclick="rcCopy('${x.i.id}','${x.k}','n')">번호 복사</button><button class="btn sm" onclick="rcCopy('${x.i.id}','${x.k}','a')">금액 복사</button><button class="btn sm dk" onclick="toggleRc('${x.i.id}','${x.k}')">발급 완료 ✓</button></div></div>`; }).join(''):'<div class="note" style="text-align:center;padding:18px">발급할 영수증이 없어요 🎉</div>';
+  $('rc-sum').textContent=a.length?`미발급 ${a.length}건 · 입금 빠른 순`:'';
+  if(!keep) openM('m-rc');
+}
+function copyRcptList(){ rcCopyAll(); }
+function _oldCopyRcptList(){
   const today=todayISO();
   const arr=S.inquiries.filter(i=>MNG_ST.includes(i.status)&&!i.receipt&&!isDead(i));
   if(!arr.length){ toast('영수증 미발행 건이 없어요'); return; }
@@ -1854,12 +1949,12 @@ function copyRcptList(){
 function renderMng(){
   const q=($('mq').value||'').trim().toLowerCase(), today=todayISO(), ym=today.slice(0,7);
   const all=S.inquiries.filter(i=>MNG_ST.includes(i.status));
-  const unpaid=all.filter(i=>!i.balancePaid&&balOf(i)>0), nodel=all.filter(i=>!i.delivered), norc=all.filter(i=>!i.receipt);
-  const F={'전체':()=>true,'잔금 미수':i=>!i.balancePaid&&balOf(i)>0,'납품 전':i=>!i.delivered,'영수증 미발행':i=>!i.receipt,};
+  const unpaid=all.filter(i=>!i.balancePaid&&balOf(i)>0), nodel=all.filter(i=>!i.delivered), norc=all.filter(rcOpen), nrcItems=rcAllOpen().length;
+  const F={'전체':()=>true,'잔금 미수':i=>!i.balancePaid&&balOf(i)>0,'납품 전':i=>!i.delivered,'영수증 미발행':rcOpen,};
   if(!F[mngFilter]) mngFilter='전체';
   const cnt={'전체':all.length,'잔금 미수':unpaid.length,'납품 전':nodel.length,'영수증 미발행':norc.length};
   const box=(l,v,sub,warn,clk)=>`<div class="box" ${clk?`onclick="${clk}" role="button"`:''} style="text-align:center;${clk?'cursor:pointer;':''}${warn?'border-color:#fcd34d;background:#fffbeb':''}"><div style="display:block"><span style="color:var(--mut)">${l}</span></div><b style="display:block;text-align:center;font-size:14px">${v}</b><div style="display:block;color:var(--mut);font-size:10px">${sub}</div></div>`;
-  $('mng-sum').innerHTML=box('잔금 미수',won(unpaid.reduce((a,i)=>a+balOf(i),0))+'원',unpaid.length+'건',unpaid.length>0)+box('납품 전',nodel.length+'건','촬영 후 납품 필요',nodel.length>0)+box('영수증 미발행',norc.length+'건',norc.length?'누르면 전부 복사':'발행 필요',norc.length>0,norc.length?'copyRcptList()':'');
+  $('mng-sum').innerHTML=box('잔금 미수',won(unpaid.reduce((a,i)=>a+balOf(i),0))+'원',unpaid.length+'건',unpaid.length>0)+box('납품 전',nodel.length+'건','촬영 후 납품 필요',nodel.length>0)+box('영수증 미발행',nrcItems+'건',nrcItems?'누르면 발급 목록':'모두 발급',nrcItems>0,nrcItems?'openRcSheet()':'');
   const FL={'전체':'전체','잔금 미수':'미수','납품 전':'납품전','영수증 미발행':'영수증'};
   const hay=i=>[i.clientName,i.phone,i.venue,i.category,i.date,i.notes,i.source,i.pairCode].join(' ').toLowerCase();
   const list=all.filter(i=>F[mngFilter](i)&&(!q||hay(i).includes(q)));
@@ -2405,7 +2500,7 @@ function renderSettings(){
   $('c-total').value=C.defaultTotal?won(C.defaultTotal):''; $('c-dep').value=C.defaultDeposit?won(C.defaultDeposit):''; $('c-port').value=C.portDiscount?won(C.portDiscount):''; $('c-full').value=fullDef()?won(fullDef()):''; $('c-vatr').value=C.vatRate||40; $('c-ded').value=won(C.taxDed!=null?C.taxDed:1500000);
   $('c-motto').value=C.motto||''; $('c-goal').value=C.goalN||''; $('c-popon').checked=C.popOn!==false; { const P=C.pop||{}; $('c-pop1').value=P.wk||POP_DEF.wk; $('c-pop2').value=P.ev||POP_DEF.ev; $('c-pop3').value=P.wkev||POP_DEF.wkev; }
   $('c-due').value=C.dueDays; $('c-deliv').value=C.deliveryDays; $('c-backup').value=C.backupDays;
-  $('c-pin').value=C.pairIn?won(C.pairIn):''; $('c-pout').value=C.pairOut?won(C.pairOut):''; $('c-pmax').value=C.pairMax; $('c-prefix').value=C.prefix;
+  $('c-pin').value=C.pairIn?won(C.pairIn):''; $('c-pout').value=C.pairOut?won(C.pairOut):''; $('c-pmax').value=C.pairMax; $('c-prefix').value=C.prefix; $('c-lkd').value=C.lkDays||30;
   $('vars').innerHTML=VARS.map(v=>`<button class="btn sm" onclick="insVar('{${v}}')">{${v}}</button>`).join('');
   $('t-bank').value=T.bankInfo||''; $('t-req').value=T.inquiryRequest||''; $('t-before').value=T.beforeDeposit||''; $('t-after').value=T.afterDeposit||'';
   $('t-balance').value=T.balanceNotice||''; $('t-delivery').value=T.deliveryNotice||''; $('t-review').value=T.reviewRequest||'';
@@ -2420,7 +2515,7 @@ function insVar(v){
 function saveCfg(q){
   const pre=($('c-prefix').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||'RS';
   Object.assign(S.cfg,{defaultTotal:num($('c-total').value),defaultDeposit:num($('c-dep').value),portDiscount:num($('c-port').value),dueDays:num($('c-due').value)||3,
-    deliveryDays:num($('c-deliv').value)||30,backupDays:num($('c-backup').value)||14,gapHours:(()=>{ const v=parseFloat($('c-gap').value); return isNaN(v)?3:Math.max(0,v); })(),fullDiscount:num($('c-full').value),motto:$('c-motto').value.trim(),goalN:num($('c-goal').value),popOn:$('c-popon').checked,pop:{wk:$('c-pop1').value,ev:$('c-pop2').value,wkev:$('c-pop3').value},vatRate:parseFloat($('c-vatr').value)||40,taxDed:num($('c-ded').value),pairIn:num($('c-pin').value),pairOut:num($('c-pout').value),pairMax:num($('c-pmax').value),prefix:pre});
+    deliveryDays:num($('c-deliv').value)||30,backupDays:num($('c-backup').value)||14,gapHours:(()=>{ const v=parseFloat($('c-gap').value); return isNaN(v)?3:Math.max(0,v); })(),fullDiscount:num($('c-full').value),motto:$('c-motto').value.trim(),goalN:num($('c-goal').value),popOn:$('c-popon').checked,pop:{wk:$('c-pop1').value,ev:$('c-pop2').value,wkev:$('c-pop3').value},vatRate:parseFloat($('c-vatr').value)||40,taxDed:num($('c-ded').value),pairIn:num($('c-pin').value),pairOut:num($('c-pout').value),pairMax:num($('c-pmax').value),prefix:pre,lkDays:Math.max(1,num($('c-lkd').value)||30)});
   save(); renderHome(); reqPubSync(); if(q){ if(q==='blur') $('c-prefix').value=pre; return autoMark(); } $('c-prefix').value=pre; refresh(); toast('💰 금액·할인 설정이 저장되었습니다 (새 예약부터 적용)');
 }
 function saveTpl(q){
@@ -2724,7 +2819,7 @@ async function clBackup(force,silent){
   if(!silent&&!clReady()) return; if(!CL.url||!CL.key) return;
   clBusy=true; clBusyAt=Date.now(); if(!silent){ toast('☁️ 백업 중…'); CL.status='⏳ 백업 중…'; renderCloud(); }
   try{
-    const r=await clPost({action:'backup',data:JSON.stringify(S),rows:clRows(),baseTs:CL.lastTs,force:!!force});
+    const r=await clPost({action:'backup',data:JSON.stringify(S),rows:clRows(),lk:lkRows(),baseTs:CL.lastTs,force:!!force});
     if(r.ok){
       CL.lastTs=r.ts; CL.lastAt=Date.now(); const d=new Date(); CL.status=`✅ 백업 완료 ${pad(d.getHours())}:${pad(d.getMinutes())} (예약 ${r.count}건)`; CL.blocked=false; clStore();
       clSkip=true; S.meta.lastBackup=Date.now(); save(); clSkip=false;
@@ -2840,7 +2935,7 @@ async function clSync(silent){
         if(chL){ refresh(); msg='다른 기기의 변경사항을 반영했어요'; }
       }
       if(!chR){ CL.lastTs=rts; CL.lastAt=Date.now(); break; }
-      const b=await clPost({action:'backup',data:JSON.stringify(S),rows:clRows(),baseTs:rts,force:false});
+      const b=await clPost({action:'backup',data:JSON.stringify(S),rows:clRows(),lk:lkRows(),baseTs:rts,force:false});
       if(b.ok){ CL.lastTs=b.ts; CL.lastAt=Date.now(); S.meta.lastBackup=Date.now(); clSkip=true; save(); clSkip=false; break; }
       if(b.conflict&&n<2) continue;
       throw new Error(b.conflict?'다른 기기와 동시에 저장됐어요. 잠시 후 다시 시도해요':clErr(b));
@@ -2980,7 +3075,7 @@ async function dlContract(tok){
     if(!r.ok||r.status!=='서명완료'){ toast('❌ 서명된 계약서가 아니에요'); return; }
     const doc=RQ.docOf(r.snap||{},{name:r.signName,phone:r.phone,portfolio:r.portfolio,signedAt:r.signedAt,signature:r.signature},S.brand||'루닉필름');
     const blob=await RQ.make(doc);
-    RQ.save(blob,'루닉필름_계약서_'+String(r.signName||'').replace(/[\\\/:*?"<>|\s]+/g,'')+'.pdf');
+    RQ.save(blob,'루닉필름_계약서'+(String(r.signName||'').replace(/[\\\/:*?"<>|\s]+/g,'')?'_'+String(r.signName||'').replace(/[\\\/:*?"<>|\s]+/g,'')+'님':'')+'.pdf');
     toast('📄 PDF를 내려받았어요 (다운로드 폴더 확인)');
   }catch(e){ toast('❌ PDF 만들기 실패 — 인터넷 연결을 확인해 주세요'); }
 }
