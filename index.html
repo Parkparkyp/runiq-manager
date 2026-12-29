@@ -220,7 +220,29 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
 .rcb{display:flex;gap:6px;margin-top:8px}.rcb .btn{flex:1;padding:8px 4px;font-size:12px}
 .rcd{font-size:11px;font-weight:800;color:var(--mut)}.rcd.warn{color:#b45309}.rcd.bad{color:#be123c}
 </style>
-</head>
+<style id="ai-css">
+#aiFab{position:fixed;right:max(14px,calc(50% - 226px));bottom:calc(86px + var(--bot));z-index:40;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fcd34d;font-size:24px;box-shadow:0 6px 18px #0006;display:flex;align-items:center;justify-content:center}
+#aiFab:active{transform:scale(.94)}
+#m-ai>div{height:86vh;max-height:86vh;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.ai-h{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln)}
+.ai-h b{font-size:15px}.ai-h small{display:block;color:var(--mut);font-size:10.5px;font-weight:600;margin-top:2px}
+#ai-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
+.bb{max-width:88%;padding:9px 12px;border-radius:16px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bb.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.bb.ai{align-self:flex-start;background:#fff;border:1px solid var(--ln);border-bottom-left-radius:5px}
+.ai-card{align-self:flex-start;width:94%;background:#fff;border:1px solid #fcd34d;border-radius:16px;padding:11px}
+.ai-card h4{margin:0 0 6px;font-size:12px;color:#92400e}
+.ai-card .kv{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--ln)}
+.ai-card .kv span{color:var(--mut);flex:none}.ai-card .kv b{text-align:right;overflow-wrap:anywhere}.ai-card .kv b.warn{color:#e11d48}
+.ai-tag{font-size:9.5px;background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 5px;margin-left:4px;font-weight:800;font-style:normal}
+.ai-act{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start;max-width:94%}.ai-card .ai-act{margin-top:9px;max-width:100%}.ai-card .ai-act .btn{flex:1}
+.ai-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;background:#fff;border-top:1px solid var(--ln)}
+.ai-chips .btn{white-space:nowrap;font-size:11.5px;padding:6px 10px;border-radius:99px}
+.ai-in{display:flex;gap:8px;padding:8px 12px calc(10px + var(--bot));background:#fff;align-items:flex-end}
+.ai-in textarea{border-radius:18px;padding:10px 14px;resize:none;max-height:110px}
+.ai-in .btn{border-radius:99px;width:44px;height:42px;padding:0;font-size:16px;flex:none}
+.ai-mode{font-size:10px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:99px;padding:2px 8px;font-weight:800}
+</style></head>
 <body>
 <div id="app">
 <header>
@@ -357,6 +379,14 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
   <details class="c acc"><summary>🔎 예약 조회 설정</summary><p>고객이 runiq.kr/code 에서 전화번호와 조회번호로 진행 상황을 볼 수 있어요. 예약 상세에서 번호를 발급한 분만 조회돼요. 자동 클라우드 백업이 켜져 있어야 반영돼요.</p>
     <div class="g2"><div><label>조회 유효 기간 (납품 완료 후 N일)</label><input id="c-lkd" class="inp" inputmode="numeric"></div><div></div></div>
     <p class="auto-note">✓ 입력하면 자동으로 저장돼요 · 납품 전에는 유지, 취소·잠수는 바로 막혀요</p>
+  </details>
+  <details class="c acc hide" id="wk-card"><summary>⏰ 기상 알람</summary><p>촬영 전날에 이동 시간을 물어보고, 당일에 문제를 풀 때까지 울려요. 답하지 않아도 기본값으로 울려요.</p>
+    <div id="wk-st" class="icard" style="margin:8px 0"></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wk-on"> 기상 알람 사용</label>
+    <div class="g2"><div><label>예식 몇 분 전 도착</label><input id="wk-arr" class="inp" inputmode="numeric"></div><div><label>준비 시간 (분)</label><input id="wk-prep" class="inp" inputmode="numeric"></div></div>
+    <div class="g2"><div><label>기본 이동 시간 (분)</label><input id="wk-trv" class="inp" inputmode="numeric"></div><div><label>전날 물어볼 시각</label><input id="wk-ask" type="time" class="inp"></div></div>
+    <div class="g2"><div><label>문제 개수 (0이면 바로 꺼짐)</label><input id="wk-prob" class="inp" inputmode="numeric"></div><div><label>알람 크기 (30~100)</label><input id="wk-vol" class="inp" inputmode="numeric"></div></div>
+    <div class="g2" style="margin-top:10px"><button class="btn" onclick="APPB.test()">10초 뒤 시험</button><button class="btn dk" onclick="APPB.saveSet()">저장</button></div>
   </details>
   <details class="c acc"><summary>🔔 촬영 전날 알림</summary><p>앱을 열 때 "내일 촬영"이 홈 상단에 크게 뜨고, 아래를 켜면 기기 알림도 한 번 보내요. 앱이 꺼져 있을 때는 울리지 않아요. (꺼진 상태 알림은 아래 .ics 알림의 '1일 전'을 쓰세요)</p><div class="row" style="margin-top:8px"><button id="noti-btn" class="btn" onclick="toggleNoti()"></button></div></details>
   <details class="c acc"><summary>📆 캘린더 알림</summary><p>.ics로 저장할 때 일정에 함께 들어가는 알림이에요. (구글캘린더 바로 추가 버튼은 구글캘린더 앱의 기본 알림 설정을 따라요)</p><div id="al-chips" class="wrap" style="margin-top:8px"></div></details>
@@ -1388,7 +1418,7 @@ function sampleReply(){
   toast(`🧪 예시 ${n+1}/${REPLY_SAMPLES.length} 분석 완료 (다시 누르면 다른 예시)`);
 }
 async function pasteClip(){
-  try{ const t=await navigator.clipboard.readText(); if(t&&t.trim()){ $('parser').value=t; parseKakao(t); toast('📋 클립보드 내용을 자동 인식했습니다'); return; } }catch(e){}
+  try{ const t=window.APPB&&APPB.on?await APPB.clip():await navigator.clipboard.readText(); if(t&&t.trim()){ $('parser').value=t; parseKakao(t); toast('📋 클립보드 내용을 자동 인식했습니다'); return; } }catch(e){}
   $('parser').focus(); toast('입력칸을 길게 눌러 [붙여넣기] 하세요');
 }
 function clearParser(){ $('parser').value=''; $('pbadge').classList.add('hide'); }
@@ -1475,7 +1505,7 @@ function load(){
 }
 function stampBal(){ const now=Date.now(); S.inquiries.forEach(i=>{ if(i.balancePaid){ if(!i.balanceAt) i.balanceAt=now; } else if(i.balanceAt) i.balanceAt=null; }); }
 function migBal(){ S.inquiries.forEach(i=>{ if(i.balancePaid&&!i.balanceAt){ i.balanceAt=i.date?new Date(i.date+'T12:00:00').getTime():(i.shotAt||i.depositAt||i.createdAt||Date.now()); } }); }
-function save(){ try{ stampBal(); }catch(e){ console.error(e); } try{ syncStamp(); }catch(e){ console.error(e); } try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ toast('⚠️ 저장 공간 오류: 백업을 받아두세요'); } updateBadge(); if(typeof clQueue==='function'&&!clSkip) clQueue(); }
+function save(){ if(window.APPB) APPB.queue(); try{ stampBal(); }catch(e){ console.error(e); } try{ syncStamp(); }catch(e){ console.error(e); } try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ toast('⚠️ 저장 공간 오류: 백업을 받아두세요'); } updateBadge(); if(typeof clQueue==='function'&&!clSkip) clQueue(); }
 function updateBadge(){
   const n=S.inquiries.filter(i=>i.status==='문의접수'||i.status==='입금전').length, b=$('badge');
   b.textContent=n; b.classList.toggle('hide',!n);
@@ -1715,6 +1745,7 @@ function detHTML(i){
   if(qb.length) h+=`<div class="sec2">빠른 복사</div><div class="g2b">${qb.join('')}</div>`;
   h+=lkBlock(i);
   const cb=conBtn(i);
+  if(window.wkBlock) h+=wkBlock(i);
   h+=`<div class="sec2">계약서 · 일정</div><div class="icard" style="padding:10px 12px"><div class="wrap">${i.contract?'':''}<button class="btn sm ${i.contract?'gn':''}" onclick="toggleContract('${i.id}')">${i.contract?'✓ 계약서 수신':'계약서 받음 처리'}</button>${cb||''}</div><div class="wrap" style="margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9"><button class="btn sm" onclick="openPreview('${i.id}','${pv}')">미리보기</button>${i.date?`<a class="btn bl sm" target="_blank" rel="noopener" href="${gcalBooking(i)}">캘린더+</a><button class="btn bl sm" onclick="icsOne('${i.id}')">.ics</button>`:''}</div></div>`;
   return h;
 }
@@ -3241,9 +3272,17 @@ function closeM(id,fromPop){
 }
 function ask(msg,cb){ $('cf-msg').textContent=msg; cfCb=cb; openM('m-confirm'); }
 $('cf-ok').onclick=()=>{ const f=cfCb; cfCb=null; closeM('m-confirm'); if(typeof f==='function') f(); };
+const topMod=()=>['m-confirm','m-trip','m-ai','m-rc','m-req','m-con','m-det','m-tom','m-day','m-evt','m-past','m-wait','m-promo','m-prev','m-inq','m-cp','m-led','m-limp','m-lstore'].find(id=>$(id)&&!$(id).classList.contains('hide'));
+/* 안드로이드 앱의 뒤로 가기 버튼 */
+function appBack(){
+  const top=topMod(); if(top){ closeM(top); return; }
+  if(activeTab!=='cal'){ tab('cal'); return; }
+  const n=Date.now(); if(n-lastBack<2000){ lastBack=0; APPB.call('app.exit'); return; }
+  lastBack=n; toast('뒤로가기를 한 번 더 누르면 종료됩니다');
+}
 window.addEventListener('popstate',()=>{
   if(skipPop>0){ skipPop--; return; }
-  const top=['m-confirm','m-req','m-con','m-det','m-tom','m-day','m-evt','m-past','m-wait','m-promo','m-prev','m-inq','m-cp','m-led','m-limp','m-lstore'].find(id=>!$(id).classList.contains('hide'));
+  const top=topMod();
   if(top){ closeM(top,true); return; }
   if(activeTab!=='cal'){ tab('cal'); try{ history.pushState({b:1},''); }catch(e){} return; }
   const n=Date.now(); if(n-lastBack<2000) return;
@@ -3261,9 +3300,139 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
 </script>
+<script src="native.js"></script>
 <script src="ledger.js"></script>
 <script src="coupang.js"></script>
 <script src="tax.js"></script>
+<div id="m-trip" class="mod hide"><div>
+  <div class="row"><h2 style="margin:0;font-size:16px">⏰ 기상 알람</h2><button class="btn sm" onclick="closeM('m-trip')">✕</button></div>
+  <p id="wk-info" style="margin:10px 0;line-height:1.6"></p>
+  <div id="wk-1"><label>이동 시간이 얼마나 걸려요?</label><div id="wk-q" class="g3"></div>
+    <div class="row" style="justify-content:flex-start;margin-top:10px"><input id="wk-h" class="inp" style="width:64px" inputmode="numeric" oninput="wkType()">시간 <input id="wk-m" class="inp" style="width:64px" inputmode="numeric" oninput="wkType()">분</div>
+    <div id="wk-map" class="wrap" style="margin-top:10px"></div>
+    <button class="btn dk" style="width:100%;padding:13px;margin-top:14px" onclick="wkNext()">다음</button></div>
+  <div id="wk-2" class="hide"><div id="wk-sum" class="icard"></div><label>알람을 몇 시로 맞출까요?</label><input id="wk-t" type="time" class="inp" style="font-size:22px;font-weight:800;text-align:center" oninput="wkCheck()">
+    <p id="wk-warn" style="margin:8px 0"></p>
+    <div class="row"><button class="btn" style="padding:13px" onclick="wkBack()">이전</button><button class="btn dk" style="flex:1;padding:13px" onclick="wkSave()">알람 맞추기</button></div></div>
+</div></div>
+<button id="aiFab" onclick="aiOpen()" aria-label="루닉 비서">🤖</button>
+<div id="m-ai" class="mod hide"><div>
+  <div class="ai-h"><div><b>🤖 루닉 비서</b><small>폰 안에서만 처리돼요 · 저장 전에 꼭 확인해요</small></div><div style="display:flex;gap:6px;align-items:center"><span class="ai-mode">규칙 모드</span><button class="btn sm" onclick="closeM('m-ai')">✕</button></div></div>
+  <div id="ai-log"></div>
+  <div class="ai-chips"><button class="btn" onclick="aiSend('이번 주 촬영')">이번 주 촬영</button><button class="btn" onclick="aiSend('다음 주 촬영')">다음 주</button><button class="btn" onclick="aiSend('미수금')">미수금</button><button class="btn" onclick="aiSend('납품 전 목록')">납품 전</button><button class="btn" onclick="aiSend('영수증 미발행')">영수증</button><button class="btn" onclick="aiPasteHint()">카톡 붙여넣기</button></div>
+  <div class="ai-in"><textarea id="ai-in" class="inp" rows="1" placeholder="물어보거나 카톡 내용을 붙여넣어요" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'"></textarea><button class="btn dk" onclick="aiGo()">➤</button></div>
+</div></div>
+<script>
+/* ---------- v54: 루닉 비서 (폰 안 · 규칙 기반 채팅. AI 모델 연결 전) ---------- */
+let aiLog=[];
+const AI_MON=d=>`${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})`;
+function aiAdd(role,html,acts,kind){ aiLog.push({role,html,acts:acts||[],kind:kind||''}); if(aiLog.length>60) aiLog.shift(); aiDraw(); }
+function aiDraw(){
+  const el=$('ai-log'); if(!el) return;
+  el.innerHTML=aiLog.map((m,mi)=>{
+    const acts=m.acts.length?`<div class="ai-act">${m.acts.map((a,ai)=>`<button class="btn sm ${a.c||'bl'}" onclick="aiAct(${mi},${ai})">${esc(a.t)}</button>`).join('')}</div>`:'';
+    if(m.kind==='card') return `<div class="ai-card">${m.html}${acts}</div>`;
+    return `<div class="bb ${m.role}">${m.html}</div>${m.kind==='card'?'':acts}`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function aiAct(mi,ai){ const a=aiLog[mi]&&aiLog[mi].acts[ai]; if(a&&a.fn) a.fn(); }
+function aiOpen(){
+  if(!aiLog.length) aiAdd('ai','안녕하세요! 이렇게 물어보세요.\n• 이번 주 촬영 알려줘\n• 미수금 누구야?\n• 3월 15일 촬영 있어?\n• 카톡 답장을 붙여넣으면 예약 입력창에 정리해 드려요\n\n지금은 규칙으로 읽는 모드예요. 저장은 항상 대표님이 직접 눌러요.');
+  openM('m-ai'); aiDraw();
+}
+function aiPasteHint(){ const t=$('ai-in'); t.focus(); toast('📋 입력칸을 길게 눌러 카톡 내용을 붙여넣고 ➤ 를 눌러요'); }
+function aiGo(){ const t=$('ai-in'); const v=t.value; t.value=''; t.style.height='auto'; aiSend(v); }
+function aiOpenDet(id){ closeM('m-ai'); openDetail(id); }
+function aiLine(i){
+  const d=i.date?new Date(i.date+'T12:00:00'):null;
+  return `${d?AI_MON(d):'날짜미정'} ${i.time||''} ${i.venue?esc(i.venue)+' · ':''}<b>${esc(i.clientName||'')}</b>`;
+}
+function aiActsFor(list){ return list.slice(0,6).map(i=>({t:`${i.clientName||'이름없음'}님 열기`,fn:()=>aiOpenDet(i.id)})); }
+function aiWeek(off){
+  const now=new Date(); const st=new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay()+7*off), en=new Date(st.getFullYear(),st.getMonth(),st.getDate()+6);
+  const a=iso(st), b=iso(en), lab=`${AI_MON(st)}~${AI_MON(en)}`;
+  const inR=i=>i.date&&i.date>=a&&i.date<=b&&!isDead(i);
+  const conf=S.inquiries.filter(i=>isConf(i)&&inR(i)).sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));
+  const pend=S.inquiries.filter(i=>INQ_ST.includes(i.status)&&inR(i));
+  let h=conf.length?`${off===0?'이번 주':off===1?'다음 주':'다다음 주'}(${lab}) 확정 촬영 ${conf.length}건이에요.\n`+conf.map(i=>'• '+aiLine(i)).join('\n'):`${off===0?'이번 주':'다음 주'}(${lab})는 확정된 촬영이 없어요.`;
+  const gc=gapConflicts().filter(x=>x.date>=a&&x.date<=b); if(gc.length) h+=`\n\n⏱️ ${gc.map(x=>`${AI_MON(new Date(x.date+'T12:00:00'))} ${esc(x.a.clientName)}님~${esc(x.b.clientName)}님 간격 ${x.h}시간`).join(', ')} — 이동 시간이 빠듯해요.`;
+  if(pend.length) h+=`\n\n🔵 아직 확정 전 ${pend.length}건: ${pend.map(i=>esc(i.clientName)+'('+AI_MON(new Date(i.date+'T12:00:00'))+')').join(', ')}`;
+  aiAdd('ai',h,aiActsFor(conf));
+}
+function aiUnpaid(){
+  const l=S.inquiries.filter(i=>MNG_ST.includes(i.status)&&!i.balancePaid&&balOf(i)>0).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  if(!l.length) return aiAdd('ai','✅ 미수 잔금이 없어요.');
+  aiAdd('ai',`잔금 미수 ${l.length}건, 합계 ${won(l.reduce((s,i)=>s+balOf(i),0))}원이에요.\n`+l.map(i=>`• <b>${esc(i.clientName)}</b> ${i.date?AI_MON(new Date(i.date+'T12:00:00')):''} ${won(balOf(i))}원`).join('\n'),aiActsFor(l));
+}
+function aiNoDeliv(){
+  const l=S.inquiries.filter(i=>i.status==='촬영완료'&&!i.delivered).sort((x,y)=>(x.date||'').localeCompare(y.date||''));
+  const up=S.inquiries.filter(i=>i.status==='계약금완료'&&!i.delivered).length;
+  if(!l.length) return aiAdd('ai',`촬영은 끝났는데 납품 전인 건이 없어요.${up?`\n(촬영 전 확정 ${up}건은 아직 촬영 대기)`:''}`);
+  aiAdd('ai',`촬영 완료 후 납품 전 ${l.length}건이에요.\n`+l.map(i=>`• <b>${esc(i.clientName)}</b> 촬영 ${i.date?AI_MON(new Date(i.date+'T12:00:00')):''}`).join('\n')+(up?`\n\n(촬영 전 확정 ${up}건은 별도)`:''),aiActsFor(l));
+}
+function aiRc(){
+  const n=rcAllOpen().length;
+  aiAdd('ai',n?`영수증 미발행이 ${n}건 있어요.`:'✅ 미발행 영수증이 없어요.',n?[{t:'발급 목록 열기',c:'am',fn:()=>{closeM('m-ai');openRcSheet();}}]:[]);
+}
+function aiDay(iso0){
+  const l=S.inquiries.filter(i=>i.date===iso0&&!isDead(i)); const bl=isBlocked(iso0);
+  let h=`${kdate(iso0)}\n`;
+  h+=l.length?l.map(i=>`• ${aiLine(i)} (${esc(i.status)})`).join('\n'):'예약이 없어요. 비어 있어요.';
+  if(bl) h+=`\n🚫 휴무/마감일로 지정돼 있어요.`;
+  aiAdd('ai',h,aiActsFor(l));
+}
+/* 날짜가 든 문장 조각에 '또는/중에/고민/미정' 같은 말이 있으면 확정이 아니라고 봐요 */
+const AI_VAGUE=/(또는|혹은|아니면|중에|둘\s*중|고민|미정|미확정|정해지면|안\s*정했|아직)/;
+const AI_DATEPAT=/\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*\/\s*\d{1,2}|\d{1,2}\s*일/;
+function aiVague(raw){ return String(raw).split(/[,.!?\n]/).some(c=>AI_DATEPAT.test(c)&&AI_VAGUE.test(c)); }
+function aiStripVague(raw){ return String(raw).split(/(?<=[,.!?\n])/).filter(c=>!(AI_DATEPAT.test(c)&&AI_VAGUE.test(c))).join(''); }
+function aiKakao(raw){
+  let r; const vague=aiVague(raw); const src=vague?aiStripVague(raw):raw;
+  try{ r=parseKakaoText(src); }catch(e){ r={}; }
+  let di=r.date&&typeof r.date==='object'?r.date:null; if(vague) di=null; const _di=di, ti=r.time&&typeof r.time==='object'?r.time:null;
+  const keys=['name','phone','prod','pay'].filter(k=>r[k]).length+(di?1:0)+(ti?1:0)+(r.venue?1:0);
+  if(!keys&&vague){ aiAdd('ai','날짜가 확정되지 않은 것 같아서 <b>비워 뒀어요</b>. 고객이 날짜를 정하면 그 답장을 다시 붙여넣어 주세요.',[]); return; }
+  if(!keys){ aiAdd('ai','읽을 수 있는 날짜·시간·장소를 찾지 못했어요. 카톡 내용을 그대로 붙여넣거나, 아래처럼 물어보세요.\n• 이번 주 촬영\n• 미수금\n• 3월 15일 촬영 있어?'); return; }
+  const kv=(k,v,warn,tag)=>`<div class="kv"><span>${k}</span><b${warn?' class="warn"':''}>${v}${tag?'<i class="ai-tag">자동으로 읽음</i>':''}</b></div>`;
+  let h='<h4>📋 이렇게 읽었어요 (아직 저장 안 됐어요)</h4>';
+  h+=kv('고객명',r.name?esc(r.name):'<span style="color:#94a3b8">없음</span>',0,!!r.name);
+  h+=kv('연락처',r.phone?esc(r.phone):'<span style="color:#94a3b8">없음</span>',0,!!r.phone);
+  h+=kv('예식일',di?esc(kdate(di.iso)):'<span style="color:#94a3b8">'+(vague?'비워 뒀어요':'못 읽음')+'</span>',0,!!di);
+  if(vague) h+=kv('확인','날짜가 확정이 아닌 것 같아요. 정해지면 다시 알려 주세요.',1);
+  if(di&&di.inferred) h+=kv('확인','연도를 추정했어요. 맞는지 확인!',1);
+  if(di&&di.past) h+=kv('확인','이미 지난 날짜예요.',1);
+  if(di&&di.wdMismatch) h+=kv('확인','요일이 날짜와 안 맞아요.',1);
+  h+=kv('시간',ti?esc(ti.label):'<span style="color:#94a3b8">못 읽음</span>',0,!!ti);
+  if(ti&&ti.guessed) h+=kv('확인','오전/오후를 추정했어요.',1);
+  h+=kv('장소',r.venue?esc(r.venue):'<span style="color:#94a3b8">못 읽음</span>',0,!!r.venue);
+  if(r.venue&&r.venueGuess) h+=kv('확인','장소는 추측이에요. 확인해 주세요.',1);
+  if(r.prod) h+=kv('상품',esc(r.prod),0,1);
+  if(r.pay) h+=kv('결제',esc(r.pay),0,1);
+  if(di){ const same=S.inquiries.filter(i=>i.date===di.iso&&!isDead(i)); if(same.length) h+=kv('같은 날',`예약 ${same.length}건 (${same.slice(0,3).map(i=>esc(i.clientName)).join(', ')})`,1); if(isBlocked(di.iso)) h+=kv('확인','휴무/마감일이에요.',1); }
+  aiLog.push({role:'ai',html:h,kind:'card',acts:[{t:'예약 입력창에서 열기',c:'dk',fn:()=>{ closeM('m-ai'); tab('inq'); openInq(null,null,true); $('parser').value=src; parseKakao(src); }}]});
+  aiDraw();
+}
+function aiSend(text){
+  const raw=String(text||'').trim(); if(!raw) return;
+  const s=raw.replace(/\s+/g,' ');
+  const shown=raw.length>120?esc(raw.slice(0,100).replace(/\n/g,' '))+`… <i>(${raw.length}자)</i>`:esc(raw);
+  aiAdd('me',shown);
+  const long=raw.length>45||raw.includes('\n');
+  if(!long){
+    if(/영수증/.test(s)) return aiRc();
+    if(/미수|잔금|못\s*받/.test(s)) return aiUnpaid();
+    if(/납품/.test(s)) return aiNoDeliv();
+    if(/(다다음|다음|담)\s*주/.test(s)) return aiWeek(/다다음/.test(s)?2:1);
+    if(/이번\s*주|금주|촬영\s*(뭐|언제|일정|알려)|일정/.test(s)) return aiWeek(0);
+    if(/오늘/.test(s)) return aiDay(todayISO());
+    if(/내일/.test(s)){ const d=new Date(); d.setDate(d.getDate()+1); return aiDay(iso(d)); }
+    if(/있어|비어|비었|가능|되나|예약/.test(s)){ let o=null; try{ const q=parseKakaoText(s); if(q.date&&q.date.iso&&!aiVague(s)) o=q.date; }catch(e){} if(o&&o.iso) return aiDay(o.iso); }
+  }
+  aiKakao(raw);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&document.activeElement&&document.activeElement.id==='ai-in') aiGo(); });
+</script>
 </body>
 </html>
 
