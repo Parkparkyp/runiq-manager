@@ -383,9 +383,14 @@ a.btn{text-decoration:none;display:inline-block;text-align:center}
   <details class="c acc hide" id="wk-card"><summary>⏰ 기상 알람</summary><p>촬영 전날에 이동 시간을 물어보고, 당일에 문제를 풀 때까지 울려요. 답하지 않아도 기본값으로 울려요.</p>
     <div id="wk-st" class="icard" style="margin:8px 0"></div>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wk-on"> 기상 알람 사용</label>
+    <div class="g2"><div><label>예식 날 기본 알람</label><input id="wk-base" type="time" class="inp"></div><div style="font-size:11px;color:var(--mut);align-self:end;padding-bottom:8px">이 시각이면 늦는 날은 더 일찍 울려요</div></div>
     <div class="g2"><div><label>예식 몇 분 전 도착</label><input id="wk-arr" class="inp" inputmode="numeric"></div><div><label>준비 시간 (분)</label><input id="wk-prep" class="inp" inputmode="numeric"></div></div>
     <div class="g2"><div><label>기본 이동 시간 (분)</label><input id="wk-trv" class="inp" inputmode="numeric"></div><div><label>전날 물어볼 시각</label><input id="wk-ask" type="time" class="inp"></div></div>
     <div class="g2"><div><label>문제 개수 (0이면 바로 꺼짐)</label><input id="wk-prob" class="inp" inputmode="numeric"></div><div><label>알람 크기 (30~100)</label><input id="wk-vol" class="inp" inputmode="numeric"></div></div>
+    <label>알람 소리</label><select id="wk-snd" class="inp"><option value="bell">🔔 잔잔한 종소리</option><option value="siren">🚨 사이렌</option><option value="custom" id="wk-custom" disabled>🎵 고른 소리</option></select>
+    <div class="g3" style="margin-top:8px"><button class="btn" onclick="APPB.play()">들어보기</button><button class="btn" onclick="APPB.pick('phone')">폰 알람음</button><button class="btn" onclick="APPB.pick('file')">내 음악</button></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wk-grad"> 작게 시작해서 점점 크게</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wk-esc"> 5분 넘게 안 끄면 사이렌으로</label>
     <div class="g2" style="margin-top:10px"><button class="btn" onclick="APPB.test()">10초 뒤 시험</button><button class="btn dk" onclick="APPB.saveSet()">저장</button></div>
   </details>
   <details class="c acc"><summary>🔔 촬영 전날 알림</summary><p>앱을 열 때 "내일 촬영"이 홈 상단에 크게 뜨고, 아래를 켜면 기기 알림도 한 번 보내요. 앱이 꺼져 있을 때는 울리지 않아요. (꺼진 상태 알림은 아래 .ics 알림의 '1일 전'을 쓰세요)</p><div class="row" style="margin-top:8px"><button id="noti-btn" class="btn" onclick="toggleNoti()"></button></div></details>
@@ -1277,7 +1282,7 @@ function parseKakaoText(raw){
   if(ph.replace(/\D/g,'').length<9){ const m=t.match(PHONE_RE); ph=m?normPhone(m[0]):''; }
   if(ph) r.phone=ph;
   // 날짜 / 시간
-  let di=lab.date?parseDateSmart(lab.date,true):null; if(!di&&lab.date) di=dtParse(lab.date); if(!di) di=parseDateSmart(unNP,false); if(di) r.date=di;
+  let di=lab.date?parseDateSmart(lab.date,true):null; if(!di&&lab.date) di=dtParse(lab.date); if(!di) di=parseDateSmart(unNP,false); if(!di&&/월\s*(첫|둘|셋|넷|다섯|마지막)\s*째?\s*주/.test(unNP)) di=dtParse(unNP); if(di) r.date=di;
   let ti=lab.time?parseTimeSmart(lab.time,true):null; if(!ti) ti=parseTimeSmart(unNP,false); if(ti) r.time=ti;
   // 장소
   if(lab.venue) r.venue=cleanVenue(lab.venue);
@@ -1323,7 +1328,8 @@ function dtNth(y,m,wd,n){
   const ld=new Date(y,m-1,last); return last-((ld.getDay()-wd+7)%7);
 }
 function dtParse(raw){
-  const t=String(raw||'').replace(/\s+/g,' ').trim(); if(!t) return null; let mm;
+  let t=String(raw||'').replace(/\s+/g,' ').trim(); if(!t) return null; let mm;
+  t=t.replace(/(내후년|내년|올해)(?=\s*\d{1,2}\s*월)/,w=>`${new Date().getFullYear()+{'내후년':2,'내년':1,'올해':0}[w]}년`);
   const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate()), WD='일월화수목금토';
   if(/^\d{4}$/.test(t)){ const m=+t.slice(0,2), d=+t.slice(2); const r=dtShape(dtNextYear(m,d),m,d,true,false); return r; }
   if((mm=t.match(/(다다음|이번|다음|담)\s*주\s*([일월화수목금토])(?:요일)?/))){
@@ -3311,7 +3317,7 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
     <div class="row" style="justify-content:flex-start;margin-top:10px"><input id="wk-h" class="inp" style="width:64px" inputmode="numeric" oninput="wkType()">시간 <input id="wk-m" class="inp" style="width:64px" inputmode="numeric" oninput="wkType()">분</div>
     <div id="wk-map" class="wrap" style="margin-top:10px"></div>
     <button class="btn dk" style="width:100%;padding:13px;margin-top:14px" onclick="wkNext()">다음</button></div>
-  <div id="wk-2" class="hide"><div id="wk-sum" class="icard"></div><label>알람을 몇 시로 맞출까요?</label><input id="wk-t" type="time" class="inp" style="font-size:22px;font-weight:800;text-align:center" oninput="wkCheck()">
+  <div id="wk-2" class="hide"><div id="wk-sum" class="icard"></div><label>알람을 몇 시로 맞출까요?</label><input id="wk-t" type="time" class="inp" style="font-size:22px;font-weight:800;text-align:center" oninput="wkCheck()"><div id="wk-alt"></div>
     <p id="wk-warn" style="margin:8px 0"></p>
     <div class="row"><button class="btn" style="padding:13px" onclick="wkBack()">이전</button><button class="btn dk" style="flex:1;padding:13px" onclick="wkSave()">알람 맞추기</button></div></div>
 </div></div>
@@ -3320,7 +3326,7 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
   <div class="ai-h"><div><b>🤖 루닉 비서</b><small>폰 안에서만 처리돼요 · 저장 전에 꼭 확인해요</small></div><div style="display:flex;gap:6px;align-items:center"><span class="ai-mode">규칙 모드</span><button class="btn sm" onclick="closeM('m-ai')">✕</button></div></div>
   <div id="ai-log"></div>
   <div class="ai-chips"><button class="btn" onclick="aiSend('이번 주 촬영')">이번 주 촬영</button><button class="btn" onclick="aiSend('다음 주 촬영')">다음 주</button><button class="btn" onclick="aiSend('미수금')">미수금</button><button class="btn" onclick="aiSend('납품 전 목록')">납품 전</button><button class="btn" onclick="aiSend('영수증 미발행')">영수증</button><button class="btn" onclick="aiPasteHint()">카톡 붙여넣기</button></div>
-  <div class="ai-in"><textarea id="ai-in" class="inp" rows="1" placeholder="물어보거나 카톡 내용을 붙여넣어요" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'"></textarea><button class="btn dk" onclick="aiGo()">➤</button></div>
+  <div class="ai-in"><textarea id="ai-in" class="inp" rows="1" placeholder="물어보거나 카톡 내용을 붙여넣어요" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'"></textarea><button class="btn dk" id="ai-go" onclick="aiGo()">➤</button></div>
 </div></div>
 <script>
 /* ---------- v54: 루닉 비서 (폰 안 · 규칙 기반 채팅. AI 모델 연결 전) ---------- */
@@ -3332,7 +3338,7 @@ function aiDraw(){
   el.innerHTML=aiLog.map((m,mi)=>{
     const acts=m.acts.length?`<div class="ai-act">${m.acts.map((a,ai)=>`<button class="btn sm ${a.c||'bl'}" onclick="aiAct(${mi},${ai})">${esc(a.t)}</button>`).join('')}</div>`:'';
     if(m.kind==='card') return `<div class="ai-card">${m.html}${acts}</div>`;
-    return `<div class="bb ${m.role}">${m.html}</div>${m.kind==='card'?'':acts}`;
+    return `<div class="bb ${m.role}">${m.html}</div>${acts}`;
   }).join('');
   el.scrollTop=el.scrollHeight;
 }
@@ -3342,7 +3348,7 @@ function aiOpen(){
   openM('m-ai'); aiDraw();
 }
 function aiPasteHint(){ const t=$('ai-in'); t.focus(); toast('📋 입력칸을 길게 눌러 카톡 내용을 붙여넣고 ➤ 를 눌러요'); }
-function aiGo(){ const t=$('ai-in'); const v=t.value; t.value=''; t.style.height='auto'; aiSend(v); }
+function aiGo(){ if(window.APPB&&APPB.aiBusy()){ APPB.aiStop(); return; } const t=$('ai-in'); const v=t.value; t.value=''; t.style.height='auto'; aiSend(v); }
 function aiOpenDet(id){ closeM('m-ai'); openDetail(id); }
 function aiLine(i){
   const d=i.date?new Date(i.date+'T12:00:00'):null;
@@ -3387,30 +3393,80 @@ const AI_VAGUE=/(또는|혹은|아니면|중에|둘\s*중|고민|미정|미확�
 const AI_DATEPAT=/\d{1,2}\s*월\s*\d{1,2}\s*일|\d{1,2}\s*\/\s*\d{1,2}|\d{1,2}\s*일/;
 function aiVague(raw){ return String(raw).split(/[,.!?\n]/).some(c=>AI_DATEPAT.test(c)&&AI_VAGUE.test(c)); }
 function aiStripVague(raw){ return String(raw).split(/(?<=[,.!?\n])/).filter(c=>!(AI_DATEPAT.test(c)&&AI_VAGUE.test(c))).join(''); }
-function aiKakao(raw){
+/* 폰 안 AI 의 답을 규칙으로 검사해서 빈칸만 채움. 날짜는 AI 가 옮겨 적은 말을 앱이 직접 계산 */
+function aiFields(text){
+  const o={}; String(text||'').split('\n').forEach(l=>{ const m=l.match(/^\s*(날짜말|날짜|시간|장소|이름|전화)\s*[:：]\s*(.+?)\s*$/); if(m&&!/^[('"]*(없음|비움|미정|모름|-)/.test(m[2])&&!o[m[1]]) o[m[1]]=m[2].replace(/^["'(]+|["')]+$/g,''); });
+  return o;
+}
+function aiMerge(raw,r,vague,f){
+  const by={}, warn=[], flat=s=>String(s||'').replace(/\s+/g,''), has=s=>flat(raw).includes(flat(s));
+  if(!r.date&&!vague&&(f['날짜말']||f['날짜'])){
+    let d=null; const w=f['날짜말'];
+    if(w&&has(w)){ try{ d=parseDateSmart(w,true)||dtParse(w); }catch(e){} }
+    const iso1=/^\d{4}-\d{2}-\d{2}$/.test(f['날짜']||'')?f['날짜']:'';
+    if(!d&&iso1&&w&&has(w)){ const [y,m,dd]=iso1.split('-').map(Number); d=dtShape(y,m,dd,true,false); if(d) warn.push('AI가 계산한 날짜예요. 달력에서 꼭 확인!'); }
+    if(d&&d.iso){ r.date=d; by.date=1; }
+  }
+  const t=(f['시간']||'').match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  if(!r.time&&t&&/시|:|정오|낮|\d/.test(raw)){ const h=+t[1], mi=+t[2]; r.time={t24:`${pad(h)}:${pad(mi)}`,label:`${h<12?'오전':'오후'} ${(h%12)||12}시${mi?` ${mi}분`:''}`,guessed:true}; by.time=1; }
+  if((!r.venue||r.venueGuess)&&f['장소']&&f['장소'].length<=40&&has(f['장소'])){ r.venue=f['장소']; r.venueGuess=false; by.venue=1; }
+  if(!r.name&&f['이름']&&/^[가-힣A-Za-z &·,]{2,20}$/.test(f['이름'])&&has(f['이름'])){ r.name=f['이름']; by.name=1; }
+  return {by,warn};
+}
+function aiKakao(raw,fields){
   let r; const vague=aiVague(raw); const src=vague?aiStripVague(raw):raw;
   try{ r=parseKakaoText(src); }catch(e){ r={}; }
-  let di=r.date&&typeof r.date==='object'?r.date:null; if(vague) di=null; const _di=di, ti=r.time&&typeof r.time==='object'?r.time:null;
+  let di=r.date&&typeof r.date==='object'?r.date:null; if(vague) di=null; r.date=di||undefined;
+  const mg=fields?aiMerge(raw,r,vague,fields):{by:{},warn:[]}; di=r.date||null; const ti=r.time&&typeof r.time==='object'?r.time:null;
   const keys=['name','phone','prod','pay'].filter(k=>r[k]).length+(di?1:0)+(ti?1:0)+(r.venue?1:0);
-  if(!keys&&vague){ aiAdd('ai','날짜가 확정되지 않은 것 같아서 <b>비워 뒀어요</b>. 고객이 날짜를 정하면 그 답장을 다시 붙여넣어 주세요.',[]); return; }
-  if(!keys){ aiAdd('ai','읽을 수 있는 날짜·시간·장소를 찾지 못했어요. 카톡 내용을 그대로 붙여넣거나, 아래처럼 물어보세요.\n• 이번 주 촬영\n• 미수금\n• 3월 15일 촬영 있어?'); return; }
-  const kv=(k,v,warn,tag)=>`<div class="kv"><span>${k}</span><b${warn?' class="warn"':''}>${v}${tag?'<i class="ai-tag">자동으로 읽음</i>':''}</b></div>`;
+  if(!keys&&vague){ aiAdd('ai','날짜가 확정되지 않은 것 같아서 <b>비워 뒀어요</b>. 고객이 날짜를 정하면 그 답장을 다시 붙여넣어 주세요.',[]); return false; }
+  if(!keys){ aiAdd('ai','읽을 수 있는 날짜·시간·장소를 찾지 못했어요. 카톡 내용을 그대로 붙여넣거나, 아래처럼 물어보세요.\n• 이번 주 촬영\n• 미수금\n• 3월 15일 촬영 있어?'); return false; }
+  const kv=(k,v,warn,tag)=>`<div class="kv"><span>${k}</span><b${warn?' class="warn"':''}>${v}${tag?`<i class="ai-tag">${tag===2?'AI가 읽음':'자동으로 읽음'}</i>`:''}</b></div>`, tg=(k,v)=>v?(mg.by[k]?2:1):0;
   let h='<h4>📋 이렇게 읽었어요 (아직 저장 안 됐어요)</h4>';
-  h+=kv('고객명',r.name?esc(r.name):'<span style="color:#94a3b8">없음</span>',0,!!r.name);
+  h+=kv('고객명',r.name?esc(r.name):'<span style="color:#94a3b8">없음</span>',0,tg('name',r.name));
   h+=kv('연락처',r.phone?esc(r.phone):'<span style="color:#94a3b8">없음</span>',0,!!r.phone);
-  h+=kv('예식일',di?esc(kdate(di.iso)):'<span style="color:#94a3b8">'+(vague?'비워 뒀어요':'못 읽음')+'</span>',0,!!di);
+  h+=kv('예식일',di?esc(kdate(di.iso)):'<span style="color:#94a3b8">'+(vague?'비워 뒀어요':'못 읽음')+'</span>',0,tg('date',di));
+  mg.warn.forEach(x=>h+=kv('확인',esc(x),1));
   if(vague) h+=kv('확인','날짜가 확정이 아닌 것 같아요. 정해지면 다시 알려 주세요.',1);
   if(di&&di.inferred) h+=kv('확인','연도를 추정했어요. 맞는지 확인!',1);
   if(di&&di.past) h+=kv('확인','이미 지난 날짜예요.',1);
   if(di&&di.wdMismatch) h+=kv('확인','요일이 날짜와 안 맞아요.',1);
-  h+=kv('시간',ti?esc(ti.label):'<span style="color:#94a3b8">못 읽음</span>',0,!!ti);
+  h+=kv('시간',ti?esc(ti.label):'<span style="color:#94a3b8">못 읽음</span>',0,tg('time',ti));
   if(ti&&ti.guessed) h+=kv('확인','오전/오후를 추정했어요.',1);
-  h+=kv('장소',r.venue?esc(r.venue):'<span style="color:#94a3b8">못 읽음</span>',0,!!r.venue);
+  h+=kv('장소',r.venue?esc(r.venue):'<span style="color:#94a3b8">못 읽음</span>',0,tg('venue',r.venue));
   if(r.venue&&r.venueGuess) h+=kv('확인','장소는 추측이에요. 확인해 주세요.',1);
   if(r.prod) h+=kv('상품',esc(r.prod),0,1);
   if(r.pay) h+=kv('결제',esc(r.pay),0,1);
   if(di){ const same=S.inquiries.filter(i=>i.date===di.iso&&!isDead(i)); if(same.length) h+=kv('같은 날',`예약 ${same.length}건 (${same.slice(0,3).map(i=>esc(i.clientName)).join(', ')})`,1); if(isBlocked(di.iso)) h+=kv('확인','휴무/마감일이에요.',1); }
-  aiLog.push({role:'ai',html:h,kind:'card',acts:[{t:'예약 입력창에서 열기',c:'dk',fn:()=>{ closeM('m-ai'); tab('inq'); openInq(null,null,true); $('parser').value=src; parseKakao(src); }}]});
+  const put=Object.keys(mg.by).length?[r.name?`성함: ${r.name}`:'',r.phone?`연락처: ${r.phone}`:'',di?`예식일: ${di.iso}`:'',ti?`예식 시간: ${ti.t24}`:'',r.venue?`예식장소: ${r.venue}`:''].filter(Boolean).join('\n')+(r.prod?`\n상품: ${r.prod}`:'')+(r.pay?`\n결제: ${r.pay}`:''):src;
+  aiLog.push({role:'ai',html:h,kind:'card',acts:[{t:'예약 입력창에서 열기',c:'dk',fn:()=>{ closeM('m-ai'); tab('inq'); openInq(null,null,true); $('parser').value=put; parseKakao(put); if(mg.by.date){ dtUnsure='AI가 읽은 날짜예요'; dpSync(); renderPicker(); } if(mg.by.time){ tmUnsure=true; markTime(); } }}]});
+  aiDraw(); return true;
+}
+
+const AI_ASK=/(써|적어|만들어|작성해|다듬어|고쳐|줄여|바꿔|요약해|번역해|추천해)\s*(줘|주세요|줄래|봐)|초안|뭐라고\s*(답|보내|써)/;
+/* 고객 글 읽기: 규칙으로 다 읽히면 바로, 빈칸이 있으면 AI 에게 */
+async function aiRead(raw){
+  let r={}; try{ r=parseKakaoText(aiVague(raw)?aiStripVague(raw):raw); }catch(e){}
+  if(!(window.APPB&&APPB.aiReady())||((r.date||aiVague(raw))&&r.time&&r.venue)) return aiKakao(raw);
+  const m=aiWait('AI가 읽고 있어요…'), x=await APPB.ai('extract',raw); aiDrop(m);
+  if(!x.ok) aiAdd('ai',`⚠️ ${esc(x.msg)}. 규칙으로 읽은 결과예요.`);
+  aiKakao(raw,x.ok?aiFields(x.text):null);
+}
+function aiWait(t){ const m={role:'ai',html:esc(t),acts:[],kind:''}; aiLog.push(m); aiDraw(); return m; }
+function aiDrop(m){ const k=aiLog.indexOf(m); if(k>=0) aiLog.splice(k,1); }
+async function aiChat(raw){
+  const m=aiWait('생각하고 있어요…'), clean=t=>t.replace(/\*\*|^#+\s*/gm,'').trim();
+  const x=await APPB.ai('chat',raw,t=>{ t=clean(t); if(t&&t[0]!=='@'){ m.html=esc(t); aiDraw(); } });
+  const t=clean(x.text||''), c=t.match(/^@(week|unpaid|undelivered|receipt|day)\b\s*(\S*)/);
+  if(x.ok&&c){
+    aiDrop(m); aiDraw();
+    if(c[1]==='week') return aiWeek(c[2]==='2'?2:c[2]==='1'?1:0);
+    if(c[1]==='unpaid') return aiUnpaid(); if(c[1]==='undelivered') return aiNoDeliv(); if(c[1]==='receipt') return aiRc();
+    if(/^\d{4}-\d{2}-\d{2}$/.test(c[2])&&!isNaN(new Date(c[2]+'T12:00:00'))) return aiDay(c[2]);
+    return aiAdd('ai','어느 날짜인지 못 알아들었어요. "3월 15일 촬영 있어?"처럼 물어봐 주세요.');
+  }
+  if(!t||t[0]==='@'){ m.html=esc(x.ok?'답을 만들지 못했어요. 다르게 물어봐 주세요.':'⚠️ '+x.msg); }
+  else { m.html=esc(t)+(x.ok?(x.reason==='length'?'\n\n<i>(길어서 여기까지 썼어요)</i>':''):`\n\n⚠️ ${esc(x.msg)}`); m.acts=[{t:'복사',fn:()=>{ copyText(t); toast('📋 복사했어요'); }}]; }
   aiDraw();
 }
 function aiSend(text){
@@ -3418,7 +3474,9 @@ function aiSend(text){
   const s=raw.replace(/\s+/g,' ');
   const shown=raw.length>120?esc(raw.slice(0,100).replace(/\n/g,' '))+`… <i>(${raw.length}자)</i>`:esc(raw);
   aiAdd('me',shown);
-  const long=raw.length>45||raw.includes('\n');
+  const long=raw.length>45||raw.includes('\n'), AI=!!(window.APPB&&APPB.aiReady());
+  if(AI&&APPB.aiBusy()) return aiAdd('ai','앞의 답을 아직 쓰고 있어요. ■ 를 누르면 멈춰요.');
+  if(AI&&AI_ASK.test(s)) return aiChat(raw);
   if(!long){
     if(/영수증/.test(s)) return aiRc();
     if(/미수|잔금|못\s*받/.test(s)) return aiUnpaid();
@@ -3429,7 +3487,9 @@ function aiSend(text){
     if(/내일/.test(s)){ const d=new Date(); d.setDate(d.getDate()+1); return aiDay(iso(d)); }
     if(/있어|비어|비었|가능|되나|예약/.test(s)){ let o=null; try{ const q=parseKakaoText(s); if(q.date&&q.date.iso&&!aiVague(s)) o=q.date; }catch(e){} if(o&&o.iso) return aiDay(o.iso); }
   }
-  aiKakao(raw);
+  if(!AI) return aiKakao(raw);
+  let r={}; try{ r=parseKakaoText(raw); }catch(e){}
+  return long||r.date||r.time||r.venue||r.phone||aiVague(raw)||AI_DATEPAT.test(s)||/\d월|웨딩|채플|홀/.test(s)?aiRead(raw):aiChat(raw);
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&document.activeElement&&document.activeElement.id==='ai-in') aiGo(); });
 </script>
